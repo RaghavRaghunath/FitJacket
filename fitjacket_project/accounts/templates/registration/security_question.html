@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Security Question | FitJacket{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1>Security Question</h1>
+            <p>Answer your security question to continue</p>
+        </div>
+
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            
+            {% if form.errors %}
+                <div class="alert alert-error">
+                    {% for error in form.errors.values %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label>{{ question }}</label>
+                {{ form.security_answer }}
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Verify</button>
+            
+            <div class="auth-footer">
+                <p>Don't remember? <a href="{% url 'login' %}" class="auth-link">Contact support</a></p>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
