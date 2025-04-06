@@ -5,6 +5,7 @@
 {% block content %}
 <div class="dashboard">
     <h1>Welcome, {{ user.username }}!</h1>
+
     
     <div class="stats-container">
         <div class="stat-card">
@@ -27,8 +28,52 @@
         <h2>Recent Workouts</h2>
         <div class="workout-list">
             <p>You haven't logged any workouts yet.</p>
-            <a href="#" class="btn btn-primary">Log a Workout</a>
+            <a href="workouts:log_workout" class="btn btn-primary">Log a Workout</a>
         </div>
     </div>
 </div>
+
+<div id="helpModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="hideHelp()">&times;</span>
+        <h2>FitJacket Help</h2>
+        <div class="help-content">
+            <h3>What is FitJacket?</h3>
+            <p>FitJacket is your personal fitness companion that helps you track workouts and stay motivated.</p>
+            
+            <h3>Key Features:</h3>
+            <ul>
+                <li><strong>Create Workout Templates:</strong> Build custom workout routines</li>
+                <li><strong>Log Workouts:</strong> Track your completed exercises</li>
+                <li><strong>Progress Tracking:</strong> View your workout history</li>
+                <li><strong>Exercise Library:</strong> Save your favorite exercises</li>
+            </ul>
+            
+            <h3>How to Use:</h3>
+            <ol>
+                <li>Create workout templates with your preferred exercises</li>
+                <li>Log workouts using your templates</li>
+                <li>Track your progress over time</li>
+            </ol>
+        </div>
+    </div>
+</div>
+
+<script>
+function showHelp() {
+    document.getElementById('helpModal').style.display = 'block';
+}
+
+function hideHelp() {
+    document.getElementById('helpModal').style.display = 'none';
+}
+
+// Close when clicking outside modal
+window.onclick = function(event) {
+    const modal = document.getElementById('helpModal');
+    if (event.target == modal) {
+        modal.style.display = 'none';
+    }
+}
+</script>
 {% endblock %}
