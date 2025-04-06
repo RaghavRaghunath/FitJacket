@@ -314,3 +314,68 @@ footer {
     text-decoration: underline;
 }
 
+/* Workout Styles */
+.workout-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.workout-actions {
+    display: flex;
+    gap: 1rem;
+    margin: 2rem 0;
+}
+
+.workout-list ul {
+    list-style: none;
+    padding: 0;
+}
+
+.workout-list li {
+    background: white;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    display: flex;
+    justify-content: space-between;
+}
+
+.exercise-count {
+    color: #64748b;
+    font-size: 0.9rem;
+}
+
+.exercise-card {
+    background: white;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.set-list {
+    margin-top: 1rem;
+}
+
+.set-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.set-item input {
+    padding: 0.5rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+}
+
+.workout-notes textarea {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    margin-bottom: 1.5rem;
+}

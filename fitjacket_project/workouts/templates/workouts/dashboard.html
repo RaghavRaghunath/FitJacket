@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="workout-container">
+    <div class="dashboard-header">
+        <h1>Your Workout Dashboard</h1>
+        <div class="dashboard-actions">
+            <a href="{% url 'workouts:create_template' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> New Template
+            </a>
+            <a href="{% url 'workouts:log_workout' %}" class="btn btn-secondary">
+                <i class="fas fa-dumbbell"></i> Log Workout
+            </a>
+        </div>
+    </div>
+
+    <div class="dashboard-sections">
+        <section class="recent-workouts">
+            <h2>Recent Workouts</h2>
+            {% if recent_workouts %}
+                <div class="workout-cards">
+                    {% for workout in recent_workouts %}
+                    <div class="workout-card">
+                        <h3>{{ workout.name }}</h3>
+                        <p class="workout-date">{{ workout.completed_at|date:"M d, Y" }}</p>
+                        <p class="workout-notes">{{ workout.notes|truncatechars:50 }}</p>
+                        <a href="#" class="btn btn-small">View Details</a>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <p>No workouts logged yet</p>
+                    <a href="{% url 'workouts:log_workout' %}" class="btn btn-primary">Log First Workout</a>
+                </div>
+            {% endif %}
+        </section>
+
+        <section class="saved-templates">
+            <h2>Your Templates</h2>
+            {% if templates %}
+                <ul class="template-list">
+                    {% for template in templates %}
+                    <li>
+                        <div class="template-info">
+                            <h3><a href="{% url 'workouts:edit_template' template.id %}">{{ template.name }}</a></h3>
+                            <p>{{ template.exercises.count }} exercises</p>
+                        </div>
+                        <div class="template-actions">
+                            <a href="{% url 'workouts:log_workout' %}?template={{ template.id }}" class="btn btn-small">
+                                Use This
+                            </a>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="empty-state">
+                    <p>No templates created yet</p>
+                    <a href="{% url 'workouts:create_template' %}" class="btn btn-primary">Create Template</a>
+                </div>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}
