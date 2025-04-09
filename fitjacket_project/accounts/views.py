@@ -5,7 +5,10 @@ from django.contrib.auth import login, authenticate, update_session_auth_hash
 from django.contrib import messages
 from .forms import CustomUserCreationForm, CustomUser, forms, EditProfileForm
 from workouts.models import WorkoutTemplate, Exercise, CompletedWorkout, TemplateExercise
-
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+import json
+import requests
 
 def home_view(request):
     return render(request, 'home.html')
@@ -25,6 +28,38 @@ def edit_profile(request):
     return render(request, 'edit_profile.html', {
         'form': form
     })
+
+api_key = ""
+
+@csrf_exempt
+def chat_with_llm(request):
+    if request.method == 'POST':
+        data = json.loads(request.body)
+        user_message = data.get("message")
+
+        url = "https://api.groq.com/openai/v1/chat/completions"
+
+        headers = {
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+        }
+
+        payload = {
+            "model": "meta-llama/llama-4-scout-17b-16e-instruct", 
+            "messages": [
+                {"role": "system", "content": "You are a helpful and motivating fitness assistant."},
+                {"role": "user", "content": user_message}
+            ],
+            "temperature": 0.7
+        }
+
+        response = requests.post(url, headers=headers, json=payload)
+        if response.status_code == 200:
+            result = response.json()
+            reply = result["choices"][0]["message"]["content"]
+            return JsonResponse({"reply": reply})
+        else:
+            return JsonResponse({"reply": "Something went wrong with the AI response."}, status=500)
 
 
 def login_view(request):
