@@ -92,14 +92,14 @@ def dashboard_view(request):
     recent_workouts = CompletedWorkout.objects.filter(user=request.user).order_by('-completed_at')[:3]
 
     calories_burned = calculate_calories_burned(request)
-    streak = calculate_streak(request)
+    total_workouts = calculate_total_workouts(request)
     workouts_this_week = calculate_workouts_week(request)
     
     return render(request, 'dashboard.html', {
         'user': request.user,
         'recent_workouts': recent_workouts,
         'calories_burned': calories_burned,
-        'streak': streak,
+        'total_workouts': total_workouts,
         'workouts_this_week': workouts_this_week,
     })
 
@@ -214,19 +214,10 @@ def reset_password(request):
     
     return render(request, 'registration/reset_password.html', {'form': form})
 
-def calculate_streak(request):
-    today = now().date()
-    workouts = CompletedWorkout.objects.filter(user=request.user)
-    workout_dates = set(workouts.values_list('completed_at__date', flat=True))
-
-    streak = 0
-    current_day = today
-
-    while current_day in workout_dates:
-        streak += 1
-        current_day -= timedelta(days=1)
-
-    return streak
+def calculate_total_workouts(request):
+    return CompletedWorkout.objects.filter(
+        user=request.user,
+    ).count()
 
 def calculate_calories_burned(request):
     return CompletedWorkout.objects.filter(user=request.user).aggregate(
