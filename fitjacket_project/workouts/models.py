@@ -18,6 +18,7 @@ class WorkoutTemplate(models.Model):
     exercises = models.ManyToManyField(Exercise, through='TemplateExercise')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    calories_burned = models.PositiveIntegerField(default=0)
 
     def __str__(self):
         return f"{self.name} (Template)"
@@ -29,6 +30,7 @@ class TemplateExercise(models.Model):
     reps = models.PositiveIntegerField(default=10)
     rest_seconds = models.PositiveIntegerField(default=60)
     order = models.PositiveIntegerField(default=0)
+    calories_burned = models.PositiveIntegerField(default=0)
 
     class Meta:
         ordering = ['order']
@@ -39,6 +41,7 @@ class CompletedWorkout(models.Model):
     name = models.CharField(max_length=100)
     completed_at = models.DateTimeField(auto_now_add=True)
     notes = models.TextField(blank=True)
+    calories_burned = models.PositiveIntegerField(default=0)
 
     def __str__(self):
         return f"{self.name} - {self.completed_at.strftime('%Y-%m-%d')}"
@@ -50,3 +53,4 @@ class CompletedExercise(models.Model):
     reps_completed = models.JSONField()  # Stores reps per set, e.g. [10, 10, 8]
     weight_used = models.JSONField(blank=True, null=True)  # Stores weight per set
     notes = models.TextField(blank=True)
+    calories_burned = models.PositiveIntegerField(default=0)
