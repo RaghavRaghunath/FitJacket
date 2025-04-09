@@ -9,4 +9,5 @@ urlpatterns = [
     path('security-question/', views.security_question, name='security_question'),
     path('reset-password/', views.reset_password, name='reset_password'),
     path('profile/', views.edit_profile, name='profile'),
+    path('chat/', views.chat_with_llm, name='chat_with_llm'),
 ]

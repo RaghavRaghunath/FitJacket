@@ -5,7 +5,12 @@ from django.contrib.auth import login, authenticate, update_session_auth_hash
 from django.contrib import messages
 from .forms import CustomUserCreationForm, CustomUser, forms, EditProfileForm
 from workouts.models import WorkoutTemplate, Exercise, CompletedWorkout, TemplateExercise
-
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+import json
+import requests
+from django.utils.timezone import now, timedelta
+from django.db.models import Sum
 
 def home_view(request):
     return render(request, 'home.html')
@@ -25,6 +30,38 @@ def edit_profile(request):
     return render(request, 'edit_profile.html', {
         'form': form
     })
+
+api_key = ""
+
+@csrf_exempt
+def chat_with_llm(request):
+    if request.method == 'POST':
+        data = json.loads(request.body)
+        user_message = data.get("message")
+
+        url = "https://api.groq.com/openai/v1/chat/completions"
+
+        headers = {
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+        }
+
+        payload = {
+            "model": "meta-llama/llama-4-scout-17b-16e-instruct", 
+            "messages": [
+                {"role": "system", "content": "You are a helpful and motivating fitness assistant."},
+                {"role": "user", "content": user_message}
+            ],
+            "temperature": 0.7
+        }
+
+        response = requests.post(url, headers=headers, json=payload)
+        if response.status_code == 200:
+            result = response.json()
+            reply = result["choices"][0]["message"]["content"]
+            return JsonResponse({"reply": reply})
+        else:
+            return JsonResponse({"reply": "Something went wrong with the AI response."}, status=500)
 
 
 def login_view(request):
@@ -53,10 +90,17 @@ def signup_view(request):
 @login_required
 def dashboard_view(request):
     recent_workouts = CompletedWorkout.objects.filter(user=request.user).order_by('-completed_at')[:3]
+
+    calories_burned = calculate_calories_burned(request)
+    streak = calculate_streak(request)
+    workouts_this_week = calculate_workouts_week(request)
     
     return render(request, 'dashboard.html', {
         'user': request.user,
-        'recent_workouts': recent_workouts
+        'recent_workouts': recent_workouts,
+        'calories_burned': calories_burned,
+        'streak': streak,
+        'workouts_this_week': workouts_this_week,
     })
 
 class SecurityQuestionForm(forms.Form):
@@ -169,3 +213,31 @@ def reset_password(request):
         form = NewPasswordForm()
     
     return render(request, 'registration/reset_password.html', {'form': form})
+
+def calculate_streak(request):
+    today = now().date()
+    workouts = CompletedWorkout.objects.filter(user=request.user)
+    workout_dates = set(workouts.values_list('completed_at__date', flat=True))
+
+    streak = 0
+    current_day = today
+
+    while current_day in workout_dates:
+        streak += 1
+        current_day -= timedelta(days=1)
+
+    return streak
+
+def calculate_calories_burned(request):
+    return CompletedWorkout.objects.filter(user=request.user).aggregate(
+        total=Sum('calories_burned')
+    )['total'] or 0
+
+def calculate_workouts_week(request):
+
+    today = now().date()
+    week_start = today - timedelta(days=today.weekday())
+    return CompletedWorkout.objects.filter(
+        user=request.user,
+        completed_at__date__gte=week_start
+    ).count()

@@ -20,12 +20,13 @@ class TemplateExerciseForm(forms.ModelForm):
 
     class Meta:
         model = TemplateExercise
-        fields = ['exercise_name', 'sets', 'reps', 'rest_seconds', 'order']
+        fields = ['exercise_name', 'sets', 'reps', 'rest_seconds', 'order', 'calories_burned']
         widgets = {
             'sets': forms.NumberInput(attrs={'min': 1}),
             'reps': forms.NumberInput(attrs={'min': 1}),
             'rest_seconds': forms.NumberInput(attrs={'min': 0}),
             'order': forms.NumberInput(attrs={'min': 0}),
+            'calories_burned': forms.NumberInput(attrs={'min': 0}),
         }
 
     def __init__(self, *args, **kwargs):

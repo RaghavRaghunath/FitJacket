@@ -69,7 +69,8 @@ def edit_template(request, template_id):
                 sets=form.cleaned_data['sets'],
                 reps=form.cleaned_data['reps'],
                 rest_seconds=form.cleaned_data['rest_seconds'],
-                order=form.cleaned_data['order']
+                order=form.cleaned_data['order'],
+                calories_burned=form.cleaned_data['calories_burned']
             )
             return redirect('workouts:edit_template', template_id=template.id)
     else:
@@ -102,10 +103,14 @@ def active_workout(request, template_id):
     
     if request.method == 'POST':
         # Process completed workout
+        template_exercises = TemplateExercise.objects.filter(template=template)
+        total_calories = sum(te.calories_burned for te in template_exercises)
+        print(total_calories)
         completed_workout = CompletedWorkout.objects.create(
             user=request.user,
             template=template,
-            name=template.name
+            name=template.name,
+            calories_burned=total_calories,
         )
         # Process each exercise (would need JavaScript for dynamic form handling)
         return redirect('workouts:workout_dashboard')
