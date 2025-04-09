@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Workout Template | FitJacket{% endblock %}
+
+{% block content %}
+<div class="workout-container">
+    <h1>Create New Workout Template</h1>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="id_name">Template Name</label>
+            {{ form.name }}
+        </div>
+        
+        <div class="form-group">
+            <label for="id_description">Description</label>
+            {{ form.description }}
+        </div>
+        
+        <button type="submit" class="btn btn-primary">Create Template</button>
+        <a href="{% url 'workouts:workout_dashboard' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

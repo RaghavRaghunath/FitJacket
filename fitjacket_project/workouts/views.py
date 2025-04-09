@@ -1,97 +1,115 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
-from django.views.generic import (
-    ListView, DetailView, CreateView, UpdateView, DeleteView
-)
-from django.urls import reverse_lazy
-from django.contrib import messages
-from .models import UserProfile, Workout
-from .forms import UserProfileForm, WorkoutForm
+from .models import WorkoutTemplate, Exercise, CompletedWorkout, TemplateExercise
+from .forms import WorkoutTemplateForm, ExerciseForm, TemplateExerciseForm, LogWorkoutForm
 
-# User Profile Views
 @login_required
-def profile_view(request):
-    """View user's own profile"""
-    profile, created = UserProfile.objects.get_or_create(user=request.user)
-    workouts = Workout.objects.filter(user=request.user).order_by('-date')[:5]
-    
-    context = {
-        'profile': profile,
-        'recent_workouts': workouts
-    }
-    return render(request, 'workouts/profile.html', context)
+def workout_dashboard(request):
+    if request.method == 'POST':
+        delete_id = request.POST.get('delete_template')
+        if delete_id:
+            print("POST received to delete template ID:", delete_id)
+            try:
+                template = WorkoutTemplate.objects.get(id=delete_id, user=request.user)
+                template.delete()
+            except WorkoutTemplate.DoesNotExist:
+                pass  # optionally handle the error
+                
 
-class ProfileUpdateView(LoginRequiredMixin, UpdateView):
-    """Update user profile information"""
-    model = UserProfile
-    form_class = UserProfileForm
-    template_name = 'workouts/profile_form.html'
-    success_url = reverse_lazy('profile')
-    
-    def get_object(self):
-        # Get or create profile for current user
-        profile, created = UserProfile.objects.get_or_create(user=self.request.user)
-        return profile
-    
-    def form_valid(self, form):
-        messages.success(self.request, 'Your profile has been updated!')
-        return super().form_valid(form)
+        if request.POST.get('clear_workouts'):
+            id = request.POST.get('clear_workouts')
+            try:
+                workout = CompletedWorkout.objects.get(id=id, user=request.user)
+                workout.delete()
+            except CompletedWorkout.DoesNotExist:
+                pass
 
-# Workout Views
-class WorkoutListView(LoginRequiredMixin, ListView):
-    """View all workouts for the current user"""
-    model = Workout
-    template_name = 'workouts/workout_list.html'
-    context_object_name = 'workouts'
-    paginate_by = 10
-    
-    def get_queryset(self):
-        return Workout.objects.filter(user=self.request.user).order_by('-date')
+    templates = WorkoutTemplate.objects.filter(user=request.user)
+    recent_workouts = CompletedWorkout.objects.filter(user=request.user).order_by('-completed_at')[:3]
 
-class WorkoutDetailView(LoginRequiredMixin, DetailView):
-    """View details of a specific workout"""
-    model = Workout
-    template_name = 'workouts/workout_detail.html'
-    
-    def get_queryset(self):
-        return Workout.objects.filter(user=self.request.user)
+    return render(request, 'workouts/dashboard.html', {
+        'templates': templates,
+        'recent_workouts': recent_workouts
+    })
 
-class WorkoutCreateView(LoginRequiredMixin, CreateView):
-    """Create a new workout"""
-    model = Workout
-    form_class = WorkoutForm
-    template_name = 'workouts/workout_form.html'
-    
-    def form_valid(self, form):
-        form.instance.user = self.request.user
-        messages.success(self.request, 'Workout created successfully!')
-        return super().form_valid(form)
 
-class WorkoutUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
-    """Update an existing workout"""
-    model = Workout
-    form_class = WorkoutForm
-    template_name = 'workouts/workout_form.html'
+@login_required
+def create_template(request):
+    if request.method == 'POST':
+        form = WorkoutTemplateForm(request.POST)
+        if form.is_valid():
+            template = form.save(commit=False)
+            template.user = request.user
+            template.save()
+        return redirect('workouts:workout_dashboard')
+    else:
+        form = WorkoutTemplateForm()
     
-    def test_func(self):
-        workout = self.get_object()
-        return workout.user == self.request.user
-    
-    def form_valid(self, form):
-        messages.success(self.request, 'Workout updated successfully!')
-        return super().form_valid(form)
+    return render(request, 'workouts/create_template.html', {'form': form})
 
-class WorkoutDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
-    """Delete a workout"""
-    model = Workout
-    success_url = reverse_lazy('workout_list')
-    template_name = 'workouts/workout_confirm_delete.html'
+@login_required
+def edit_template(request, template_id):
+    template = get_object_or_404(WorkoutTemplate, id=template_id, user=request.user)
+
+    if request.method == 'POST':
+        # Handle DELETE
+        if 'delete_exercise' in request.POST:
+            TemplateExercise.objects.filter(id=request.POST['delete_exercise'], template=template).delete()
+            return redirect('workouts:edit_template', template_id=template.id)
+
+        # Handle ADD
+        form = TemplateExerciseForm(request.POST)
+        if form.is_valid():
+            exercise_name = form.cleaned_data['exercise_name']
+            exercise, _ = Exercise.objects.get_or_create(name=exercise_name)
+
+            TemplateExercise.objects.create(
+                template=template,
+                exercise=exercise,
+                sets=form.cleaned_data['sets'],
+                reps=form.cleaned_data['reps'],
+                rest_seconds=form.cleaned_data['rest_seconds'],
+                order=form.cleaned_data['order']
+            )
+            return redirect('workouts:edit_template', template_id=template.id)
+    else:
+        form = TemplateExerciseForm()
+
+    exercises = TemplateExercise.objects.filter(template=template).select_related('exercise')
+
+    return render(request, 'workouts/edit_template.html', {
+        'template': template,
+        'form': form,
+        'exercises': exercises
+    })
+
+
+@login_required
+def log_workout(request):
+    if request.method == 'POST':
+        form = LogWorkoutForm(request.user, request.POST)
+        if form.is_valid():
+            template = form.cleaned_data['template']
+            return redirect('workouts:active_workout', template_id=template.id)
+    else:
+        form = LogWorkoutForm(request.user)
     
-    def test_func(self):
-        workout = self.get_object()
-        return workout.user == self.request.user
+    return render(request, 'workouts/log_workout.html', {'form': form})
+
+@login_required
+def active_workout(request, template_id):
+    template = get_object_or_404(WorkoutTemplate, id=template_id, user=request.user)
     
-    def delete(self, request, *args, **kwargs):
-        messages.success(request, 'Workout deleted successfully!')
-        return super().delete(request, *args, **kwargs)x    
+    if request.method == 'POST':
+        # Process completed workout
+        completed_workout = CompletedWorkout.objects.create(
+            user=request.user,
+            template=template,
+            name=template.name
+        )
+        # Process each exercise (would need JavaScript for dynamic form handling)
+        return redirect('workouts:workout_dashboard')
+    
+    return render(request, 'workouts/active_workout.html', {
+        'template': template
+    })

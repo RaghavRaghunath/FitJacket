@@ -24,14 +24,5 @@ urlpatterns = [
     path('', account_views.home_view, name='home'),
     path('accounts/', include('django.contrib.auth.urls')),
     path('accounts/', include('accounts.urls')),
-    # path('workouts/', include('workouts.urls')),
-     path('profile/', views.profile_view, name='profile'),
-    path('profile/edit/', views.ProfileUpdateView.as_view(), name='profile_edit'),
-    
-    # Workout URLs
-    path('workouts/', views.WorkoutListView.as_view(), name='workout_list'),
-    path('workouts/new/', views.WorkoutCreateView.as_view(), name='workout_create'),
-    path('workouts/<int:pk>/', views.WorkoutDetailView.as_view(), name='workout_detail'),
-    path('workouts/<int:pk>/edit/', views.WorkoutUpdateView.as_view(), name='workout_edit'),
-    path('workouts/<int:pk>/delete/', views.WorkoutDeleteView.as_view(), name='workout_delete'),
+    path('workouts/', include('workouts.urls', namespace='workouts')),
 ]

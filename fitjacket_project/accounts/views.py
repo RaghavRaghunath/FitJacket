@@ -3,10 +3,29 @@ from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import login, authenticate, update_session_auth_hash
 from django.contrib import messages
-from .forms import CustomUserCreationForm, CustomUser, forms
+from .forms import CustomUserCreationForm, CustomUser, forms, EditProfileForm
+from workouts.models import WorkoutTemplate, Exercise, CompletedWorkout, TemplateExercise
+
 
 def home_view(request):
     return render(request, 'home.html')
+
+@login_required
+def edit_profile(request):
+    user = request.user
+    if request.method == 'POST':
+        form = EditProfileForm(request.POST, instance=user)
+        if form.is_valid():
+            form.save()
+            return redirect('dashboard')
+    else:
+       form = EditProfileForm(request.POST or None, instance=request.user)
+
+
+    return render(request, 'edit_profile.html', {
+        'form': form
+    })
+
 
 def login_view(request):
     if request.method == 'POST':
@@ -33,8 +52,11 @@ def signup_view(request):
 
 @login_required
 def dashboard_view(request):
+    recent_workouts = CompletedWorkout.objects.filter(user=request.user).order_by('-completed_at')[:3]
+    
     return render(request, 'dashboard.html', {
-        'user': request.user
+        'user': request.user,
+        'recent_workouts': recent_workouts
     })
 
 class SecurityQuestionForm(forms.Form):

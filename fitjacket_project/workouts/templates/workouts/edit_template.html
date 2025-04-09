@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit {{ template.name }} | FitJacket{% endblock %}
+
+{% block content %}
+<div class="workout-container">
+    <div class="template-header">
+        <h1>Editing: {{ template.name }}</h1>
+        <p>{{ template.description }}</p>
+    </div>
+    
+    <div class="template-actions">
+        <a href="{% url 'workouts:log_workout' %}?template={{ template.id }}" class="btn btn-primary">
+            Use This Template
+        </a>
+    </div>
+    
+    <div class="current-exercises">
+        <h2>Current Exercises</h2>
+        
+        {% if exercises %}
+            <ul class="exercise-list">
+                {% for tex in exercises %}
+                <li>
+                    <div class="exercise-info">
+                        <h3>{{ tex.exercise.name }}</h3>
+                        <p>{{ tex.sets }} sets  {{ tex.reps }} reps</p>
+                        <p>Rest: {{ tex.rest_seconds }} seconds</p>
+                    </div>
+                    <form method="post" class="exercise-actions">
+                        {% csrf_token %}
+                        <input type="hidden" name="delete_exercise" value="{{ tex.id }}">
+                        <button type="submit" class="btn btn-danger btn-small">
+                            Remove
+                        </button>
+                    </form>
+                </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="empty-message">No exercises added yet.</p>
+        {% endif %}
+    </div>
+    
+    <div class="add-exercise">
+        <h2>Add Exercise</h2>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="id_exercise">Exercise</label>
+                    {{ form.exercise_name }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="id_sets">Sets</label>
+                    {{ form.sets }}
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="id_reps">Reps</label>
+                    {{ form.reps }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="id_rest_seconds">Rest (seconds)</label>
+                    {{ form.rest_seconds }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="id_order">Order</label>
+                    {{ form.order }}
+                </div>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">Add Exercise</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

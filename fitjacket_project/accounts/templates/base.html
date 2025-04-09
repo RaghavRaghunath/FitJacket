@@ -6,6 +6,7 @@
     <title>FitJacket - {% block title %}{% endblock %}</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
     <nav class="navbar">
@@ -14,7 +15,14 @@
             <div class="nav-links">
                 {% if user.is_authenticated %}
                     <a href="{% url 'dashboard' %}" class="btn btn-primary">Dashboard</a>
+                    <a href="{% url 'workouts:workout_dashboard' %}" class="btn btn-primary">Workouts</a>
                     <a href="{% url 'logout' %}" class="btn btn-primary">Logout</a>
+                    <button class="help-button" onclick="showHelp()">
+                        <i class="fas fa-question-circle"></i>
+                    </button>
+                    <a href="{% url 'profile' %}" class="profile-button">
+                        <i class="fas fa-user-circle"></i>
+                    </a>
                 {% else %}
                     <a href="{% url 'login' %}" class="btn btn-primary">Login</a>
                     <a href="{% url 'signup' %}" class="btn btn-primary">Sign Up</a>

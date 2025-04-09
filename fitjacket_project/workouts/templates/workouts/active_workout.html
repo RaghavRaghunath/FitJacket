@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="workout-container">
+    <h1>Logging: {{ template.name }}</h1>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        {% for exercise in template.templateexercise_set.all %}
+        <div class="exercise-card">
+            <h3>{{ exercise.exercise.name }}</h3>
+            <p>Sets: {{ exercise.sets }} | Reps: {{ exercise.reps }}</p>
+            
+            <div class="set-list">
+                {% for set in exercise.get_set_range %}
+                <div class="set-item">
+                    <label>Set {{ set }}</label>
+                    <input type="number" name="reps_{{ exercise.id }}_{{ set }}" placeholder="Reps">
+                    <input type="number" name="weight_{{ exercise.id }}_{{ set }}" placeholder="Weight">
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+        
+        <div class="workout-notes">
+            <label>Workout Notes</label>
+            <textarea name="notes" rows="3"></textarea>
+        </div>
+        
+        <button type="submit" class="btn btn-primary">Save Workout</button>
+    </form>
+</div>
+{% endblock %}

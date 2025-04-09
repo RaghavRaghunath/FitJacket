@@ -18,11 +18,39 @@ class CustomUserCreationForm(UserCreationForm):
         required=True,
         widget=forms.TextInput(attrs={'autocomplete': 'off'})
     )
+
+    fitness_goal = forms.ChoiceField(
+        choices=CustomUser.GOAL_CHOICES,
+        required=True, 
+        widget=forms.Select
+    )
     
     class Meta:
         model = CustomUser
         fields = ('username', 'email', 'password1', 'password2', 
-                 'security_question', 'security_answer')
+                 'security_question', 'security_answer', 'fitness_goal')
+    
+
+class EditProfileForm(forms.ModelForm):
+    class Meta:
+        model = CustomUser
+        fields = ('username', 'email', 'security_question', 'security_answer', 'fitness_goal')
+
+    def __init__(self, *args, **kwargs):
+        self.user = kwargs.get('instance')  # current user instance
+        super().__init__(*args, **kwargs)
+
+    def clean_username(self):
+        username = self.cleaned_data.get('username')
+        if CustomUser.objects.filter(username=username).exclude(pk=self.user.pk).exists():
+            raise forms.ValidationError("A user with that username already exists.")
+        return username
+
+    def clean_email(self):
+        email = self.cleaned_data.get('email')
+        if CustomUser.objects.filter(email=email).exclude(pk=self.user.pk).exists():
+            raise forms.ValidationError("A user with that email already exists.")
+        return email
         
 class SecurityQuestionForm(forms.Form):
     username = forms.CharField(max_length=150, required=True)
@@ -69,45 +97,3 @@ class NewPasswordForm(forms.Form):
             raise forms.ValidationError("Passwords don't match.")
         
         return cleaned_data
-    class UserProfileForm(forms.ModelForm):
-        first_name = forms.CharField(max_length=30, required=False)
-    last_name = forms.CharField(max_length=30, required=False)
-    email = forms.EmailField(required=False)
-    
-    class Meta:
-        model = UserProfile
-        fields = ['height', 'weight', 'date_of_birth', 'profile_picture']
-        widgets = {
-            'date_of_birth': forms.DateInput(attrs={'type': 'date'}),
-        }
-    
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        if self.instance and self.instance.user:
-            self.fields['first_name'].initial = self.instance.user.first_name
-            self.fields['last_name'].initial = self.instance.user.last_name
-            self.fields['email'].initial = self.instance.user.email
-    
-    def save(self, commit=True):
-        profile = super().save(commit=False)
-        
-        # Update the User model fields
-        user = profile.user
-        user.first_name = self.cleaned_data['first_name']
-        user.last_name = self.cleaned_data['last_name']
-        user.email = self.cleaned_data['email']
-        user.save()
-        
-        if commit:
-            profile.save()
-        
-        return profile
-
-class WorkoutForm(forms.ModelForm):
-    class Meta:
-        model = Workout
-        fields = ['title', 'workout_type', 'date', 'duration', 'calories_burned', 'notes']
-        widgets = {
-            'date': forms.DateInput(attrs={'type': 'date'}),
-            'notes': forms.Textarea(attrs={'rows': 4}),
-        }

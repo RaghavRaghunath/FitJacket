@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="workout-container">
+    <h1>Log Completed Workout</h1>
+    
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Start Workout</button>
+    </form>
+</div>
+{% endblock %}

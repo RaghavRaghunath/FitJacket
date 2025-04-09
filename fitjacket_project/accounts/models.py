@@ -12,6 +12,21 @@ class CustomUser(AbstractUser):
         ('city', "What city were you born in?"),
         ('school', "What was the name of your first school?"),
     ]
+
+    GOAL_CHOICES = [
+        ('lose_weight', "Lose Weight"),
+        ('build_muscle', "Build Muscle"),
+        ('increase_endurance', "Increase Endurance"),
+        ('stay_active', "Stay Active"),
+    ]
+
+    fitness_goal = models.CharField(
+        max_length=50,
+        choices=GOAL_CHOICES,
+        blank=True,
+        help_text="Select your primary fitness goal",
+        default='lose_weight'
+    )
     
     security_question = models.CharField(
         max_length=50,
