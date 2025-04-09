@@ -3,6 +3,9 @@
 {% block content %}
 <div class="workout-container">
     <h1>Logging: {{ template.name }}</h1>
+    <div id="workout-timer" class="timer-box">
+        <h2>Time: <span id="timer">00:00</span></h2>
+    </div>
     
     <form method="post">
         {% csrf_token %}
@@ -32,4 +35,18 @@
         <button type="submit" class="btn btn-primary">Save Workout</button>
     </form>
 </div>
+
+<script>
+    let seconds = 0;
+    const timerDisplay = document.getElementById('timer');
+    
+    function updateTimer() {
+        seconds++;
+        const mins = String(Math.floor(seconds / 60)).padStart(2, '0');
+        const secs = String(seconds % 60).padStart(2, '0');
+        timerDisplay.textContent = `${mins}:${secs}`;
+    }
+    
+    setInterval(updateTimer, 1000);  // updates every second
+</script>
 {% endblock %}
