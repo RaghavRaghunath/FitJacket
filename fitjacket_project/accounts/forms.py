@@ -18,11 +18,39 @@ class CustomUserCreationForm(UserCreationForm):
         required=True,
         widget=forms.TextInput(attrs={'autocomplete': 'off'})
     )
+
+    fitness_goal = forms.ChoiceField(
+        choices=CustomUser.GOAL_CHOICES,
+        required=True, 
+        widget=forms.Select
+    )
     
     class Meta:
         model = CustomUser
         fields = ('username', 'email', 'password1', 'password2', 
-                 'security_question', 'security_answer')
+                 'security_question', 'security_answer', 'fitness_goal')
+    
+
+class EditProfileForm(forms.ModelForm):
+    class Meta:
+        model = CustomUser
+        fields = ('username', 'email', 'security_question', 'security_answer', 'fitness_goal')
+
+    def __init__(self, *args, **kwargs):
+        self.user = kwargs.get('instance')  # current user instance
+        super().__init__(*args, **kwargs)
+
+    def clean_username(self):
+        username = self.cleaned_data.get('username')
+        if CustomUser.objects.filter(username=username).exclude(pk=self.user.pk).exists():
+            raise forms.ValidationError("A user with that username already exists.")
+        return username
+
+    def clean_email(self):
+        email = self.cleaned_data.get('email')
+        if CustomUser.objects.filter(email=email).exclude(pk=self.user.pk).exists():
+            raise forms.ValidationError("A user with that email already exists.")
+        return email
         
 class SecurityQuestionForm(forms.Form):
     username = forms.CharField(max_length=150, required=True)

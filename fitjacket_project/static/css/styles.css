@@ -397,6 +397,23 @@ footer {
     color: var(--secondary);
 }
 
+.profile-button {
+    position: fixed;
+    top: 70px; /* slightly below the help button */
+    right: 20px;
+    background: none;
+    border: none;
+    font-size: 24px;
+    color: var(--primary);
+    cursor: pointer;
+    z-index: 1000;
+    text-decoration: none;
+}
+
+.profile-button:hover {
+    color: var(--secondary);
+}
+
 .modal {
     display: none; /* Hide by default */
     position: fixed;
@@ -434,4 +451,13 @@ footer {
 @keyframes fadeIn {
     from { opacity: 0; transform: translateY(-10px); }
     to { opacity: 1; transform: translateY(0); }
+}
+
+.auth-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background-color: #f8f9fa;
+    padding: 2rem;
 }

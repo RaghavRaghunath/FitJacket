@@ -20,6 +20,9 @@
                     <button class="help-button" onclick="showHelp()">
                         <i class="fas fa-question-circle"></i>
                     </button>
+                    <a href="{% url 'profile' %}" class="profile-button">
+                        <i class="fas fa-user-circle"></i>
+                    </a>
                 {% else %}
                     <a href="{% url 'login' %}" class="btn btn-primary">Login</a>
                     <a href="{% url 'signup' %}" class="btn btn-primary">Sign Up</a>

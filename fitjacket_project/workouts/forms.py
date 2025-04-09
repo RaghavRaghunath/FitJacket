@@ -16,9 +16,11 @@ class ExerciseForm(forms.ModelForm):
 
 
 class TemplateExerciseForm(forms.ModelForm):
+    exercise_name = forms.CharField(label="Exercise Name")
+
     class Meta:
         model = TemplateExercise
-        fields = ['exercise', 'sets', 'reps', 'rest_seconds', 'order']
+        fields = ['exercise_name', 'sets', 'reps', 'rest_seconds', 'order']
         widgets = {
             'sets': forms.NumberInput(attrs={'min': 1}),
             'reps': forms.NumberInput(attrs={'min': 1}),
@@ -28,7 +30,7 @@ class TemplateExerciseForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['exercise'].queryset = Exercise.objects.all()
+        # self.fields['exercise'].queryset = Exercise.objects.all()
 
 class LogWorkoutForm(forms.Form):
     template = forms.ModelChoiceField(

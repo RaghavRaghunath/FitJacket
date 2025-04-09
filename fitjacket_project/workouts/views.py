@@ -1,14 +1,37 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from .models import WorkoutTemplate, Exercise, CompletedWorkout
+from .models import WorkoutTemplate, Exercise, CompletedWorkout, TemplateExercise
 from .forms import WorkoutTemplateForm, ExerciseForm, TemplateExerciseForm, LogWorkoutForm
 
 @login_required
 def workout_dashboard(request):
+    if request.method == 'POST':
+        delete_id = request.POST.get('delete_template')
+        if delete_id:
+            print("POST received to delete template ID:", delete_id)
+            try:
+                template = WorkoutTemplate.objects.get(id=delete_id, user=request.user)
+                template.delete()
+            except WorkoutTemplate.DoesNotExist:
+                pass  # optionally handle the error
+                
+
+        if request.POST.get('clear_workouts'):
+            id = request.POST.get('clear_workouts')
+            try:
+                workout = CompletedWorkout.objects.get(id=id, user=request.user)
+                workout.delete()
+            except CompletedWorkout.DoesNotExist:
+                pass
+
     templates = WorkoutTemplate.objects.filter(user=request.user)
+    recent_workouts = CompletedWorkout.objects.filter(user=request.user).order_by('-completed_at')[:3]
+
     return render(request, 'workouts/dashboard.html', {
-        'templates': templates
+        'templates': templates,
+        'recent_workouts': recent_workouts
     })
+
 
 @login_required
 def create_template(request):
@@ -18,6 +41,7 @@ def create_template(request):
             template = form.save(commit=False)
             template.user = request.user
             template.save()
+        return redirect('workouts:workout_dashboard')
     else:
         form = WorkoutTemplateForm()
     
@@ -26,21 +50,39 @@ def create_template(request):
 @login_required
 def edit_template(request, template_id):
     template = get_object_or_404(WorkoutTemplate, id=template_id, user=request.user)
-    
+
     if request.method == 'POST':
+        # Handle DELETE
+        if 'delete_exercise' in request.POST:
+            TemplateExercise.objects.filter(id=request.POST['delete_exercise'], template=template).delete()
+            return redirect('workouts:edit_template', template_id=template.id)
+
+        # Handle ADD
         form = TemplateExerciseForm(request.POST)
         if form.is_valid():
-            template_exercise = form.save(commit=False)
-            template_exercise.template = template
-            template_exercise.save()
+            exercise_name = form.cleaned_data['exercise_name']
+            exercise, _ = Exercise.objects.get_or_create(name=exercise_name)
+
+            TemplateExercise.objects.create(
+                template=template,
+                exercise=exercise,
+                sets=form.cleaned_data['sets'],
+                reps=form.cleaned_data['reps'],
+                rest_seconds=form.cleaned_data['rest_seconds'],
+                order=form.cleaned_data['order']
+            )
+            return redirect('workouts:edit_template', template_id=template.id)
     else:
         form = TemplateExerciseForm()
-    
+
+    exercises = TemplateExercise.objects.filter(template=template).select_related('exercise')
+
     return render(request, 'workouts/edit_template.html', {
         'template': template,
         'form': form,
-        'exercises': Exercise.objects.all()
+        'exercises': exercises
     })
+
 
 @login_required
 def log_workout(request):
@@ -48,7 +90,7 @@ def log_workout(request):
         form = LogWorkoutForm(request.user, request.POST)
         if form.is_valid():
             template = form.cleaned_data['template']
-            return redirect('active_workout', template_id=template.id)
+            return redirect('workouts:active_workout', template_id=template.id)
     else:
         form = LogWorkoutForm(request.user)
     
@@ -66,19 +108,8 @@ def active_workout(request, template_id):
             name=template.name
         )
         # Process each exercise (would need JavaScript for dynamic form handling)
-        return redirect('workout_dashboard')
+        return redirect('workouts:workout_dashboard')
     
     return render(request, 'workouts/active_workout.html', {
         'template': template
     })
-
-@login_required
-def workout_dashboard(request):
-    templates = WorkoutTemplate.objects.filter(user=request.user)
-    recent_workouts = CompletedWorkout.objects.filter(user=request.user).order_by('-completed_at')[:3]
-    
-    return render(request, 'workouts/dashboard.html', {
-        'templates': templates,
-        'recent_workouts': recent_workouts
-    })
-

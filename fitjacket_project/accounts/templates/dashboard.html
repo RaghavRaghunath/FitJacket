@@ -25,11 +25,23 @@
     </div>
     
     <div class="recent-workouts">
-        <h2>Recent Workouts</h2>
-        <div class="workout-list">
-            <p>You haven't logged any workouts yet.</p>
-            <a href="workouts:log_workout" class="btn btn-primary">Log a Workout</a>
-        </div>
+        {% if recent_workouts %}
+                <div class="workout-cards">
+                    {% for workout in recent_workouts %}
+                    <div class="workout-card">
+                        <h3>{{ workout.name }}</h3>
+                        <p class="workout-date">{{ workout.completed_at|date:"M d, Y" }}</p>
+                        <p class="workout-notes">{{ workout.notes|truncatechars:50 }}</p>
+                        <a href="#" class="btn btn-small">View Details</a>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <p>No workouts logged yet</p>
+                    <a href="{% url 'workouts:log_workout' %}" class="btn btn-primary">Log First Workout</a>
+                </div>
+            {% endif %}
     </div>
 </div>
 
