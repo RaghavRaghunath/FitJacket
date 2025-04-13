@@ -1,38 +1,75 @@
 {% extends 'base.html' %}
 
+{% block title %}Logging Workout | FitJacket{% endblock %}
+
 {% block content %}
 <div class="workout-container">
-    <h1>Logging: {{ template.name }}</h1>
-    <div id="workout-timer" class="timer-box">
-        <h2>Time: <span id="timer">00:00</span></h2>
+    <div class="workout-header">
+        <div>
+            <h1>Logging: {{ template.name }}</h1>
+            {% if template.description %}
+                <p class="template-description">{{ template.description }}</p>
+            {% endif %}
+        </div>
+        <div id="workout-timer" class="timer-box">
+            <i class="fas fa-stopwatch"></i>
+            <span id="timer">00:00</span>
+        </div>
     </div>
     
-    <form method="post">
+    <form method="post" class="active-workout-form">
         {% csrf_token %}
         
-        {% for exercise in template.templateexercise_set.all %}
-        <div class="exercise-card">
-            <h3>{{ exercise.exercise.name }}</h3>
-            <p>Sets: {{ exercise.sets }} | Reps: {{ exercise.reps }}</p>
-            
-            <div class="set-list">
-                {% for set in exercise.get_set_range %}
-                <div class="set-item">
-                    <label>Set {{ set }}</label>
-                    <input type="number" name="reps_{{ exercise.id }}_{{ set }}" placeholder="Reps">
-                    <input type="number" name="weight_{{ exercise.id }}_{{ set }}" placeholder="Weight">
+        <div class="exercises-container">
+            {% for exercise in template.templateexercise_set.all %}
+            <div class="exercise-card active-exercise">
+                <div class="exercise-header">
+                    <h3>{{ exercise.exercise.name }}</h3>
+                    <div class="exercise-meta">
+                        <span class="exercise-detail"><i class="fas fa-layer-group"></i> Sets: {{ exercise.sets }}</span>
+                        <span class="exercise-detail"><i class="fas fa-redo"></i> Reps: {{ exercise.reps }}</span>
+                    </div>
                 </div>
-                {% endfor %}
+                
+                <div class="set-list">
+                    {% for set in exercise.get_set_range %}
+                    <div class="set-item">
+                        <div class="set-label">Set {{ set }}</div>
+                        <div class="set-inputs">
+                            <div class="input-group">
+                                <label>Reps</label>
+                                <input type="number" name="reps_{{ exercise.id }}_{{ set }}" placeholder="Reps" min="0">
+                            </div>
+                            <div class="input-group">
+                                <label>Weight</label>
+                                <input type="number" name="weight_{{ exercise.id }}_{{ set }}" placeholder="Weight" min="0" step="0.5">
+                            </div>
+                        </div>
+                        <div class="set-complete">
+                            <button type="button" class="btn-set-complete" onclick="markSetComplete(this)">
+                                <i class="far fa-circle"></i>
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
             </div>
-        </div>
-        {% endfor %}
-        
-        <div class="workout-notes">
-            <label>Workout Notes</label>
-            <textarea name="notes" rows="3"></textarea>
+            {% endfor %}
         </div>
         
-        <button type="submit" class="btn btn-primary">Save Workout</button>
+        <div class="workout-notes-container">
+            <h3><i class="fas fa-sticky-note"></i> Workout Notes</h3>
+            <textarea name="notes" rows="3" placeholder="Add any notes about today's workout here..."></textarea>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> Save Workout
+            </button>
+            <a href="{% url 'workouts:workout_dashboard' %}" class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
     </form>
 </div>
 
@@ -48,5 +85,61 @@
     }
     
     setInterval(updateTimer, 1000);  // updates every second
+    
+    function markSetComplete(button) {
+        if (button.innerHTML.includes('fa-circle')) {
+            button.innerHTML = '<i class="fas fa-check-circle"></i>';
+            button.closest('.set-item').classList.add('set-completed');
+        } else {
+            button.innerHTML = '<i class="far fa-circle"></i>';
+            button.closest('.set-item').classList.remove('set-completed');
+        }
+    }
 </script>
+
+<style>
+    .set-completed {
+        background-color: #e8f5e9 !important;
+    }
+    .btn-set-complete {
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 1.25rem;
+        color: var(--primary-color);
+    }
+    .btn-set-complete .fa-check-circle {
+        color: var(--success-color);
+    }
+    .timer-box {
+        background-color: #f8f9fa;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: var(--secondary-color);
+        box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .set-inputs {
+        display: flex;
+        gap: 1rem;
+        flex: 1;
+    }
+    .input-group {
+        flex: 1;
+    }
+    .input-group label {
+        display: block;
+        font-size: 0.8rem;
+        margin-bottom: 0.25rem;
+        color: #666;
+    }
+    .set-label {
+        min-width: 60px;
+        font-weight: 500;
+    }
+</style>
 {% endblock %}
