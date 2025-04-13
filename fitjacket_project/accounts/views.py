@@ -11,6 +11,13 @@ import json
 import requests
 from django.utils.timezone import now, timedelta
 from django.db.models import Sum
+from django.contrib.auth import get_user_model
+from .models import FriendRequest
+from django.shortcuts import get_object_or_404
+
+
+
+User = get_user_model()
 
 def home_view(request):
     recent_workouts = None
@@ -95,6 +102,9 @@ def signup_view(request):
 @login_required
 def dashboard_view(request):
     recent_workouts = CompletedWorkout.objects.filter(user=request.user).order_by('-completed_at')[:3]
+    all_users = CustomUser.objects.exclude(id=request.user.id)
+    incoming_requests = FriendRequest.objects.filter(to_user=request.user)
+
 
     calories_burned = calculate_calories_burned(request)
     total_workouts = calculate_total_workouts(request)
@@ -106,6 +116,8 @@ def dashboard_view(request):
         'calories_burned': calories_burned,
         'total_workouts': total_workouts,
         'workouts_this_week': workouts_this_week,
+        'all_users': all_users,
+        'incoming_requests': incoming_requests,
     })
 
 class SecurityQuestionForm(forms.Form):
@@ -237,3 +249,98 @@ def calculate_workouts_week(request):
         user=request.user,
         completed_at__date__gte=week_start
     ).count()
+
+@login_required
+def add_friend(request, user_id):
+    try:
+        friend = User.objects.get(id=user_id)
+        if friend != request.user:
+            request.user.friends.add(friend)
+            friend.friends.add(request.user)  # symmetrical
+        return redirect('dashboard')  # or redirect wherever you want
+    except User.DoesNotExist:
+        return redirect('dashboard')
+
+@login_required
+def friends_list(request):
+    return render(request, 'friends_list.html', {
+        'friends': request.user.friends.all()
+    })
+
+@login_required
+def send_friend_request(request, user_id):
+    try:
+        to_user = CustomUser.objects.get(id=user_id)
+        if to_user != request.user:
+            FriendRequest.objects.get_or_create(from_user=request.user, to_user=to_user)
+        return redirect('social')
+    except CustomUser.DoesNotExist:
+        return redirect('social')
+
+@login_required
+def accept_friend_request(request, request_id):
+    try:
+        f_request = FriendRequest.objects.get(id=request_id, to_user=request.user)
+        from_user = f_request.from_user
+        request.user.friends.add(from_user)
+        from_user.friends.add(request.user)
+        f_request.delete()
+        return redirect('dashboard')
+    except FriendRequest.DoesNotExist:
+        return redirect('dashboard')
+
+@login_required
+def delete_friend_request(request, request_id):
+    try:
+        f_request = FriendRequest.objects.get(id=request_id, to_user=request.user)
+        f_request.delete()
+        return redirect('dashboard')
+    except FriendRequest.DoesNotExist:
+        return redirect('dashboard')
+    
+def social_view(request):
+    all_users = CustomUser.objects.exclude(id=request.user.id)
+    incoming_requests = FriendRequest.objects.filter(to_user=request.user)
+    outgoing_requests = FriendRequest.objects.filter(from_user=request.user)
+    pending_map = {req.to_user_id: req.id for req in outgoing_requests}
+
+    #Grab friend info
+    friends = request.user.friends.all()
+    friend_stats = []
+    for friend in friends:
+        total_workouts = CompletedWorkout.objects.filter(user=friend).count()
+        total_calories = CompletedWorkout.objects.filter(user=friend).aggregate(Sum('calories_burned'))['calories_burned__sum'] or 0
+
+        friend_stats.append({
+            'friend': friend,
+            'goal': friend.get_fitness_goal_display(),
+            'workouts': total_workouts,
+            'calories': total_calories
+        })
+
+    return render(request, 'social.html', {
+        'all_users': all_users,
+        'incoming_requests': incoming_requests,
+        'outgoing_requests': outgoing_requests,
+        'pending_map': pending_map, 
+        'friend_stats': friend_stats,
+        'user': request.user,
+    })
+
+@login_required
+def unfriend_user(request, user_id):
+    try:
+        friend = CustomUser.objects.get(id=user_id)
+        request.user.friends.remove(friend)
+        friend.friends.remove(request.user)
+        return redirect('social')
+    except CustomUser.DoesNotExist:
+        return redirect('social')
+    
+
+@login_required
+def cancel_friend_request(request, request_id):
+    f_request = get_object_or_404(FriendRequest, id=request_id, from_user=request.user)
+    print("🗑️ Deleting friend request:", f_request)
+    f_request.delete()
+    return redirect('social')

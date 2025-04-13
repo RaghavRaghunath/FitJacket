@@ -20,6 +20,7 @@
                         {% csrf_token %}
                         <button type="submit" class="btn btn-secondary">Logout</button>
                     </form>
+                    <a href="{% url 'social' %}" class="btn btn-primary">Social</a>
                     <button class="help-button" onclick="showHelp()" title="Get Help">
                         <i class="fas fa-question-circle"></i>
                     </button>

@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load dict_utils %}
+
+{% block title %}Social{% endblock %}
+
+{% block content %}
+<div class="social-wrapper" style="display: flex; gap: 20px; align-items: flex-start;">
+
+    <!-- Friend Requests -->
+    <div class="friend-card" style="flex: 1;">
+        <h2>Friend Requests</h2>
+        <ul>
+            {% for req in incoming_requests %}
+                <li>
+                    {{ req.from_user.username }}
+                    <a href="{% url 'accept_friend_request' req.id %}" class="btn btn-small">✅ Accept</a>
+                    <a href="{% url 'delete_friend_request' req.id %}" class="btn btn-small">❌ Decline</a>
+                </li>
+            {% empty %}
+                <li>No incoming friend requests</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <!-- All Users -->
+    <div class="friend-card" style="flex: 1;">
+        <h2>All Users</h2>
+        <ul>
+            {% for u in all_users %}
+            <li>
+                {{ u.username }}
+                {% if u in user.friends.all %}
+                    <span class="status-label friended">Friended</span>
+                {% elif u.id in pending_map %}
+                    <span class="status-label pending">
+                        Request Pending
+                        <a href="{% url 'cancel_friend_request' pending_map|get_item:u.id %}" class="btn btn-small">Cancel</a>
+                    </span>
+                {% else %}
+                    <a href="{% url 'send_friend_request' u.id %}" class="btn btn-small">Send Friend Request</a>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <!-- Friends Info Panel -->
+    <div class="friend-card" style="flex: 1;">
+        <h2>Your Friends</h2>
+        {% if friend_stats %}
+            {% for info in friend_stats %}
+                <div class="friend-card inner-card">
+                    <h3>{{ info.friend.username }}</h3>
+                    <p>🎯 Goal: {{ info.goal }}</p>
+                    <p>🏋️ Workouts: {{ info.workouts }}</p>
+                    <p>🔥 Calories Burned: {{ info.calories }}</p>
+                    <a href="{% url 'unfriend_user' info.friend.id %}" class="btn btn-small danger">Unfriend</a>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="friend-card empty">
+                <p>You haven't added any friends yet.</p>
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

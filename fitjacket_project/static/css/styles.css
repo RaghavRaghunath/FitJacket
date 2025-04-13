@@ -845,3 +845,136 @@ footer {
         right: 10px;
     }
 }
+
+
+.status-label {
+    font-weight: bold;
+    margin-left: 10px;
+    padding: 4px 10px;
+    border-radius: 5px;
+    font-size: 0.85rem;
+}
+
+.status-label.friended {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.status-label.pending {
+    background-color: #fff3cd;
+    color: #856404;
+}
+
+.friends-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.friends-section ul {
+    max-width: 50%;
+}
+
+.friend-panel {
+    width: 45%;
+    background: #f8f8f8;
+    padding: 1rem;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.05);
+}
+
+.friend-card {
+    background: #fff;
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+}
+
+.friend-card h3 {
+    margin: 0 0 0.5rem;
+}
+
+.friend-card p {
+    margin: 0.25rem 0;
+}
+
+.btn.danger {
+    background-color: #ff4444;
+    color: white;
+}
+
+.social-wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 2rem;
+    padding: 2rem;
+}
+
+.friends-section {
+    flex: 1.2;
+}
+
+.friend-panel {
+    flex: 1;
+    background: #f9f9f9;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 1rem;
+    box-shadow: 0 0 5px rgba(0,0,0,0.05);
+    max-width: 400px;
+}
+
+.friend-card {
+    background: #fff;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.friend-card.empty {
+    text-align: center;
+    padding: 2rem;
+    color: #777;
+}
+
+.status-label {
+    background-color: #fff3cd;
+    color: #856404;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-weight: 600;
+}
+
+.status-label.pending {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.btn-small.danger {
+    background-color: #e74c3c;
+    color: white;
+    text-decoration: none;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+}
+
+.friend-card {
+    background-color: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    margin-bottom: 20px;
+}
+
+.inner-card {
+    background-color: #f9f9f9;
+    margin-top: 10px;
+    padding: 15px;
+    border-radius: 8px;
+}
+
