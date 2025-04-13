@@ -1,5 +1,7 @@
 {% extends 'base.html' %}
 
+{% block title %}Home{% endblock %}
+
 {% block content %}
 <div class="hero">
     <h1>Welcome to FitJacket</h1>
@@ -7,8 +9,12 @@
     
     {% if user.is_authenticated %}
     <div class="quick-actions">
-        <a href="{% url 'workouts:log_workout' %}" class="btn btn-primary">Log Today's Workout</a>
-        <a href="{% url 'workouts:create_template' %}" class="btn btn-secondary">Create New Workout</a>
+        <a href="{% url 'workouts:log_workout' %}" class="btn btn-primary">
+            <i class="fas fa-dumbbell"></i> Log Today's Workout
+        </a>
+        <a href="{% url 'workouts:create_template' %}" class="btn btn-secondary">
+            <i class="fas fa-plus"></i> Create New Workout
+        </a>
     </div>
     {% else %}
     <div class="cta-buttons">
@@ -26,14 +32,24 @@
             {% for workout in recent_workouts %}
             <div class="workout-card">
                 <h3>{{ workout.name }}</h3>
-                <p>{{ workout.completed_at|date:"M d, Y" }}</p>
-                <a href="#" class="btn btn-small">View Details</a>
+                <p class="workout-date"><i class="far fa-calendar-alt"></i> {{ workout.completed_at|date:"M d, Y" }}</p>
+                {% if workout.notes %}
+                    <p class="workout-notes">{{ workout.notes|truncatechars:50 }}</p>
+                {% endif %}
+                <div class="workout-stats">
+                    <div class="stat-badge">
+                        <i class="fas fa-fire"></i> {{ workout.calories_burned }} cal
+                    </div>
+                </div>
+                <a href="{% url 'workouts:workout_detail' workout.id %}" class="btn btn-primary btn-small">View Details</a>
             </div>
             {% endfor %}
         </div>
     {% else %}
-        <p>You haven't logged any workouts yet.</p>
-        <a href="{% url 'workouts:log_workout' %}" class="btn btn-primary">Log Your First Workout</a>
+        <div class="empty-state">
+            <p>You haven't logged any workouts yet.</p>
+            <a href="{% url 'workouts:log_workout' %}" class="btn btn-primary">Log Your First Workout</a>
+        </div>
     {% endif %}
 </div>
 {% endif %}

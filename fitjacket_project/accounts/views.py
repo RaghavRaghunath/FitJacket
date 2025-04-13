@@ -13,7 +13,12 @@ from django.utils.timezone import now, timedelta
 from django.db.models import Sum
 
 def home_view(request):
-    return render(request, 'home.html')
+    recent_workouts = None
+    if request.user.is_authenticated:
+        recent_workouts = CompletedWorkout.objects.filter(user=request.user).order_by('-completed_at')[:3]
+    return render(request, 'home.html', {
+        'recent_workouts': recent_workouts
+    })
 
 @login_required
 def edit_profile(request):

@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from .models import WorkoutTemplate, Exercise, CompletedWorkout, TemplateExercise
+from .models import WorkoutTemplate, Exercise, CompletedWorkout, TemplateExercise, CompletedExercise
 from .forms import WorkoutTemplateForm, ExerciseForm, TemplateExerciseForm, LogWorkoutForm
 
 @login_required
@@ -117,4 +117,14 @@ def active_workout(request, template_id):
     
     return render(request, 'workouts/active_workout.html', {
         'template': template
+    })
+
+@login_required
+def workout_detail(request, workout_id):
+    workout = get_object_or_404(CompletedWorkout, id=workout_id, user=request.user)
+    completed_exercises = CompletedExercise.objects.filter(workout=workout)
+    
+    return render(request, 'workouts/workout_detail.html', {
+        'workout': workout,
+        'completed_exercises': completed_exercises
     })

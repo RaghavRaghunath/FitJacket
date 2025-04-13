@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}Workout Details | FitJacket{% endblock %}
+
+{% block content %}
+<div class="workout-container">
+    <div class="workout-header">
+        <div>
+            <h1>{{ workout.name }}</h1>
+            <p class="workout-date"><i class="far fa-calendar-alt"></i> Completed on: {{ workout.completed_at|date:"M d, Y" }}</p>
+        </div>
+        <div class="action-buttons">
+            <a href="{% url 'workouts:workout_dashboard' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Workouts
+            </a>
+        </div>
+    </div>
+    
+    <div class="workout-stats-container">
+        <div class="stat-card">
+            <h3>Calories Burned</h3>
+            <p class="stat-value">{{ workout.calories_burned }}</p>
+            <div class="stat-icon">
+                <i class="fas fa-fire"></i>
+            </div>
+        </div>
+
+        {% if workout.template %}
+        <div class="stat-card">
+            <h3>Template</h3>
+            <p class="template-name">{{ workout.template.name }}</p>
+            <div class="stat-icon">
+                <i class="fas fa-bookmark"></i>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    {% if workout.notes %}
+    <div class="workout-notes-section">
+        <h3><i class="fas fa-sticky-note"></i> Notes</h3>
+        <div class="notes-content">
+            <p>{{ workout.notes }}</p>
+        </div>
+    </div>
+    {% endif %}
+    
+    <div class="completed-exercises">
+        <h2><i class="fas fa-tasks"></i> Completed Exercises</h2>
+        
+        {% if completed_exercises %}
+            <ul class="exercise-list">
+                {% for exercise in completed_exercises %}
+                <li class="exercise-card">
+                    <div class="exercise-header">
+                        <h3>{{ exercise.exercise.name }}</h3>
+                        <span class="exercise-category">{{ exercise.exercise.muscle_group }}</span>
+                    </div>
+                    
+                    <div class="exercise-details">
+                        <div class="exercise-metric">
+                            <i class="fas fa-layer-group"></i> Sets Completed: 
+                            <span class="metric-value">{{ exercise.sets_completed }}</span>
+                        </div>
+                        
+                        <div class="exercise-metric">
+                            <i class="fas fa-redo"></i> Reps: 
+                            <span class="metric-value">{{ exercise.reps_completed }}</span>
+                        </div>
+                        
+                        {% if exercise.weight_used %}
+                        <div class="exercise-metric">
+                            <i class="fas fa-dumbbell"></i> Weight Used: 
+                            <span class="metric-value">{{ exercise.weight_used }}</span>
+                        </div>
+                        {% endif %}
+                        
+                        {% if exercise.calories_burned %}
+                        <div class="exercise-metric">
+                            <i class="fas fa-fire"></i> Calories: 
+                            <span class="metric-value">{{ exercise.calories_burned }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    {% if exercise.notes %}
+                    <div class="exercise-notes">
+                        <i class="fas fa-quote-left"></i> {{ exercise.notes }}
+                    </div>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="empty-message">
+                <i class="far fa-clipboard empty-icon"></i>
+                <p>No exercise details available for this workout.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

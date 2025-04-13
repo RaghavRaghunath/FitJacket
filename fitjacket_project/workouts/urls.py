@@ -9,4 +9,5 @@ urlpatterns = [
     path('edit/<int:template_id>/', views.edit_template, name='edit_template'),
     path('log/', views.log_workout, name='log_workout'),
     path('active/<int:template_id>/', views.active_workout, name='active_workout'),
+    path('detail/<int:workout_id>/', views.workout_detail, name='workout_detail'),
 ]

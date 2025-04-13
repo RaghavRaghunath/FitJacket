@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FitJacket - {% block title %}{% endblock %}</title>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/css/styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
@@ -16,19 +16,19 @@
                 {% if user.is_authenticated %}
                     <a href="{% url 'dashboard' %}" class="btn btn-primary">Dashboard</a>
                     <a href="{% url 'workouts:workout_dashboard' %}" class="btn btn-primary">Workouts</a>
-                    <a href="{% url 'logout' %}" class="btn btn-primary">Logout</a>
-                    <button class="help-button" onclick="showHelp()">
+                    <a href="{% url 'logout' %}" class="btn btn-secondary">Logout</a>
+                    <button class="help-button" onclick="showHelp()" title="Get Help">
                         <i class="fas fa-question-circle"></i>
                     </button>
-                    <a href="{% url 'profile' %}" class="profile-button">
+                    <a href="{% url 'profile' %}" class="profile-button" title="Edit Profile">
                         <i class="fas fa-user-circle"></i>
                     </a>
-                    <div id="chat-button" onclick="toggleChat()">
+                    <div id="chat-button" onclick="toggleChat()" title="Chat with FitBot">
                         💬
                     </div>
                 {% else %}
                     <a href="{% url 'login' %}" class="btn btn-primary">Login</a>
-                    <a href="{% url 'signup' %}" class="btn btn-primary">Sign Up</a>
+                    <a href="{% url 'signup' %}" class="btn btn-secondary">Sign Up</a>
                 {% endif %}
             </div>
         </div>
@@ -44,5 +44,88 @@
             <p>&copy; {% now "Y" %} FitJacket. All rights reserved.</p>
         </div>
     </footer>
+    
+    <!-- Help Modal -->
+    <div id="helpModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="hideHelp()">&times;</span>
+            <h2>FitJacket Help</h2>
+            <div class="help-content">
+                <h3>What is FitJacket?</h3>
+                <p>FitJacket is your personal fitness companion that helps you track workouts and stay motivated.</p>
+                
+                <h3>Key Features:</h3>
+                <ul>
+                    <li><strong>Create Workout Templates:</strong> Build custom workout routines</li>
+                    <li><strong>Log Workouts:</strong> Track your completed exercises</li>
+                    <li><strong>Progress Tracking:</strong> View your workout history</li>
+                    <li><strong>Exercise Library:</strong> Save your favorite exercises</li>
+                </ul>
+                
+                <h3>How to Use:</h3>
+                <ol>
+                    <li>Create workout templates with your preferred exercises</li>
+                    <li>Log workouts using your templates</li>
+                    <li>Track your progress over time</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Container -->
+    <div id="chat-container">
+        <div id="chat-box">
+            <div id="chat-messages"></div>
+            <div class="chat-input">
+                <input type="text" id="chat-input" placeholder="Ask me anything..." onkeydown="if(event.key==='Enter') sendChat()">
+                <button onclick="sendChat()">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Functions -->
+    <script>
+    function showHelp() {
+        document.getElementById('helpModal').style.display = 'block';
+    }
+
+    function hideHelp() {
+        document.getElementById('helpModal').style.display = 'none';
+    }
+
+    // Close when clicking outside modal
+    window.onclick = function(event) {
+        const modal = document.getElementById('helpModal');
+        if (event.target == modal) {
+            modal.style.display = 'none';
+        }
+    }
+
+    function toggleChat() {
+        const chatBox = document.getElementById("chat-box");
+        chatBox.style.display = chatBox.style.display === "none" ? "flex" : "none";
+    }
+
+    function sendChat() {
+        const input = document.getElementById("chat-input");
+        const message = input.value.trim();
+        if (!message) return;
+
+        const chatMessages = document.getElementById("chat-messages");
+        chatMessages.innerHTML += `<div><strong>You:</strong> ${message}</div>`;
+        input.value = "";
+
+        fetch("{% url 'chat_with_llm' %}", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message }),
+        })
+        .then(res => res.json())
+        .then(data => {
+            chatMessages.innerHTML += `<div><strong>FitBot:</strong> ${data.reply}</div>`;
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        });
+    }
+    </script>
 </body>
 </html>
