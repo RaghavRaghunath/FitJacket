@@ -16,7 +16,10 @@
                 {% if user.is_authenticated %}
                     <a href="{% url 'dashboard' %}" class="btn btn-primary">Dashboard</a>
                     <a href="{% url 'workouts:workout_dashboard' %}" class="btn btn-primary">Workouts</a>
-                    <a href="{% url 'logout' %}" class="btn btn-secondary">Logout</a>
+                    <form method="post" action="{% url 'logout' %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-secondary">Logout</button>
+                    </form>
                     <button class="help-button" onclick="showHelp()" title="Get Help">
                         <i class="fas fa-question-circle"></i>
                     </button>
