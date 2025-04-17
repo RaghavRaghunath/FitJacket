@@ -2,6 +2,11 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from .models import WorkoutTemplate, Exercise, CompletedWorkout, TemplateExercise, CompletedExercise
 from .forms import WorkoutTemplateForm, ExerciseForm, TemplateExerciseForm, LogWorkoutForm
+import requests
+from django.conf import settings
+from django.http import JsonResponse
+import logging
+
 
 @login_required
 def workout_dashboard(request):
@@ -128,3 +133,63 @@ def workout_detail(request, workout_id):
         'workout': workout,
         'completed_exercises': completed_exercises
     })
+
+
+
+logger = logging.getLogger(__name__)
+
+@login_required
+def exercise_suggestions(request):
+    q = request.GET.get("q", "").strip()
+    # only search when the user has typed at least 3 chars
+    if len(q) < 3:
+        return JsonResponse({"results": []})
+
+    # 1) Grab & clean your API key
+    raw_key = getattr(settings, "API_NINJAS_KEY", "")
+    api_key = raw_key.strip()
+    if not api_key:
+        logger.error("API_NINJAS_KEY is empty or missing")
+        return JsonResponse({"results": []})
+    headers = {"X-Api-Key": api_key}
+
+    api_url = "https://api.api-ninjas.com/v1/exercises"
+    names = []
+
+    # 2) Try searching by exercise name across all muscles
+    try:
+        resp = requests.get(
+            api_url,
+            params={"name": q},
+            headers=headers,
+            timeout=2
+        )
+        resp.raise_for_status()
+        names = [e.get("name", "") for e in resp.json()]
+    except requests.RequestException as e:
+        logger.warning(f"Name lookup failed for '{q}': {e}")
+
+    # 3) If nothing found, treat the query as a muscle name
+    if not names:
+        try:
+            resp = requests.get(
+                api_url,
+                params={"muscle": q.lower()},
+                headers=headers,
+                timeout=2
+            )
+            resp.raise_for_status()
+            names = [e.get("name", "") for e in resp.json()]
+        except requests.RequestException as e:
+            logger.warning(f"Muscle lookup failed for '{q}': {e}")
+
+    # 4) Fallback to built‑ins if still empty
+    if not names:
+        COMMON = [
+            "Push Up", "Pull Up", "Squat", "Deadlift", "Bench Press",
+            "Shoulder Press", "Bicep Curl", "Tricep Extension", "Plank",
+            "Lunge", "Crunch", "Leg Press", "Single Leg Deadlift"
+        ]
+        names = [ex for ex in COMMON if q.lower() in ex.lower()]
+
+    return JsonResponse({"results": names})

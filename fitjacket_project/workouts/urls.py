@@ -10,4 +10,5 @@ urlpatterns = [
     path('log/', views.log_workout, name='log_workout'),
     path('active/<int:template_id>/', views.active_workout, name='active_workout'),
     path('detail/<int:workout_id>/', views.workout_detail, name='workout_detail'),
+    path("api/exercises/", views.exercise_suggestions,name="exercise_suggestions"),
 ]

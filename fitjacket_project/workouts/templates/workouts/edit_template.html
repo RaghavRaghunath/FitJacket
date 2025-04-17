@@ -73,19 +73,21 @@
                 {% csrf_token %}
                 
                 <div class="form-row">
+                    <!-- Exercise name with suggestions wrapper -->
                     <div class="form-group">
                         <label for="id_exercise_name">
                             <i class="fas fa-running"></i> Exercise
                         </label>
                         {{ form.exercise_name }}
+                        <div id="exercise-suggestions"></div>
                     </div>
-                    
-                    <div class="form-group">
-                        <label for="id_sets">
-                            <i class="fas fa-layer-group"></i> Sets
-                        </label>
-                        {{ form.sets }}
-                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="id_sets">
+                        <i class="fas fa-layer-group"></i> Sets
+                    </label>
+                    {{ form.sets }}
                 </div>
                 
                 <div class="form-row">
@@ -124,6 +126,120 @@
                     </button>
                 </div>
             </form>
+
+            <!-- suggestion box styling -->
+            <style>
+                #exercise-suggestions {
+                    position: absolute;
+                    border: 1px solid #ccc;
+                    background: white;
+                    max-height: 200px;
+                    overflow-y: auto;
+                    width: calc(100% - 2px);
+                    z-index: 1000;
+                    display: none;
+                    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                }
+                #exercise-suggestions div {
+                    padding: 8px 12px;
+                    cursor: pointer;
+                }
+                #exercise-suggestions div:hover {
+                    background: #f0f0f0;
+                }
+                
+                /* Make sure the form group has a relative position */
+                .form-group {
+                    position: relative;
+                }
+            </style>
+
+            <!-- suggestion box behavior -->
+            <script>
+                document.addEventListener("DOMContentLoaded", function() {
+                    console.log("Exercise suggestion script loaded");
+                    const input = document.getElementById("id_exercise_name");
+                    const suggestionsBox = document.getElementById("exercise-suggestions");
+                    
+                    if (!input) {
+                        console.error("Exercise input field not found");
+                        return;
+                    }
+                    
+                    if (!suggestionsBox) {
+                        console.error("Suggestions box not found");
+                        return;
+                    }
+                    
+                    let debounceTimer;
+                    
+                    input.addEventListener("input", function() {
+                        clearTimeout(debounceTimer);
+                        const query = this.value.trim();
+                        
+                        console.log("Input changed:", query);
+                        
+                        // Clear suggestions if input is too short
+                        if (query.length < 3) {
+                            suggestionsBox.innerHTML = "";
+                            suggestionsBox.style.display = "none";
+                            return;
+                        }
+                        
+                        // Fetch suggestions after a short delay
+                        debounceTimer = setTimeout(function() {
+                            console.log("Fetching suggestions for:", query);
+                            
+                            fetch("{% url 'workouts:exercise_suggestions' %}?q=" + encodeURIComponent(query), {
+                                credentials: 'same-origin'
+                            })
+                            .then(response => {
+                                console.log("Response status:", response.status);
+                                return response.json();
+                            })
+                            .then(data => {
+                                console.log("Suggestions received:", data);
+                                suggestionsBox.innerHTML = "";
+                                
+                                if (data.results && data.results.length > 0) {
+                                    suggestionsBox.style.display = "block";
+                                    
+                                    data.results.forEach(name => {
+                                        const div = document.createElement("div");
+                                        div.textContent = name;
+                                        div.addEventListener("click", function() {
+                                            input.value = name;
+                                            suggestionsBox.innerHTML = "";
+                                            suggestionsBox.style.display = "none";
+                                        });
+                                        suggestionsBox.appendChild(div);
+                                    });
+                                } else {
+                                    suggestionsBox.style.display = "none";
+                                }
+                            })
+                            .catch(error => {
+                                console.error("Error fetching suggestions:", error);
+                                suggestionsBox.style.display = "none";
+                            });
+                        }, 300);
+                    });
+                    
+                    // Hide suggestions when clicking outside
+                    document.addEventListener("click", function(event) {
+                        if (event.target !== input && event.target !== suggestionsBox && !suggestionsBox.contains(event.target)) {
+                            suggestionsBox.style.display = "none";
+                        }
+                    });
+                    
+                    // Show suggestions again when focusing on input (if there are any)
+                    input.addEventListener("focus", function() {
+                        if (suggestionsBox.children.length > 0) {
+                            suggestionsBox.style.display = "block";
+                        }
+                    });
+                });
+            </script>
         </div>
     </div>
 </div>

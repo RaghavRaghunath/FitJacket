@@ -1,5 +1,5 @@
 # accounts/urls.py
-from django.urls import path
+from django.urls import path, include
 from . import views
 
 urlpatterns = [
@@ -20,4 +20,5 @@ urlpatterns = [
     path('accept-request/<int:request_id>/', views.accept_friend_request, name='accept_friend_request'),
     path('delete-request/<int:request_id>/', views.delete_friend_request, name='delete_friend_request'),
     path('unfriend/<int:user_id>/', views.unfriend_user, name='unfriend_user'),
+    path('workouts/', include('workouts.urls')),
 ]

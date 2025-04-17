@@ -16,7 +16,13 @@ class ExerciseForm(forms.ModelForm):
 
 
 class TemplateExerciseForm(forms.ModelForm):
-    exercise_name = forms.CharField(label="Exercise Name")
+    exercise_name = forms.CharField(
+        label="Exercise Name",
+        widget=forms.TextInput(attrs={
+            "list": "exercise-options",
+            "autocomplete": "off",  # turn off browser’s own autocomplete
+        }),
+    )
 
     class Meta:
         model = TemplateExercise
