@@ -74,7 +74,24 @@ def chat_with_llm(request):
             return JsonResponse({"reply": reply})
         else:
             return JsonResponse({"reply": "Something went wrong with the AI response."}, status=500)
-
+def chatbot(request):
+    if request.method == 'POST':
+        data = json.loads(request.body)
+        user_message = data.get('message', '').lower()
+        
+        # Check if this is the first message (welcome message not sent yet)
+        first_message = data.get('first_message', False)
+        
+        if first_message:
+            # Send welcome message for first interaction
+            return JsonResponse({
+                'response': [
+                    "👋 Welcome to FitJacket!",
+                    "I'm your virtual fitting assistant.",
+                    "How can I help you with your fitness goals today?"
+                ],
+                'first_message': False  # Mark that welcome has been shown
+            })
 
 def login_view(request):
     if request.method == 'POST':
@@ -87,6 +104,17 @@ def login_view(request):
         else:
             messages.error(request, 'Invalid username or password.')
     return render(request, 'registration/login.html')
+ # Your existing chatbot logic
+    if any(word in user_message for word in ['hello', 'hi', 'hey']):
+            response = "Hello! How can I assist you today?"
+    elif 'workout' in user_message:
+            response = "I can help with workout recommendations..."
+    else:
+            response = "I'm here to help with your fitness questions. What would you like to know?"
+        
+    return JsonResponse({'response': [response]})
+    
+    return JsonResponse({'error': 'Invalid request'}, status=400)
 
 def signup_view(request):
     if request.method == 'POST':
