@@ -5,8 +5,51 @@ from .forms import WorkoutTemplateForm, ExerciseForm, TemplateExerciseForm, LogW
 import requests
 from django.conf import settings
 from django.http import JsonResponse
+from django.utils import timezone
+from datetime import timedelta
+from .models import WorkoutSession
 import logging
 
+def workout_time_stats(request):
+    # Get time ranges
+    today = timezone.now().date()
+    week_start = today - timedelta(days=today.weekday())
+    month_start = today.replace(day=1)
+    
+    # Calculate durations
+    daily_sessions = WorkoutSession.objects.filter(
+        user=request.user,
+        start_time__date=today
+    )
+    daily_duration = sum(
+        (s.duration for s in daily_sessions),
+        timedelta()
+    )
+    
+    weekly_sessions = WorkoutSession.objects.filter(
+        user=request.user,
+        start_time__date__gte=week_start
+    )
+    weekly_duration = sum(
+        (s.duration for s in weekly_sessions),
+        timedelta()
+    )
+    
+    monthly_sessions = WorkoutSession.objects.filter(
+        user=request.user,
+        start_time__date__gte=month_start
+    )
+    monthly_duration = sum(
+        (s.duration for s in monthly_sessions),
+        timedelta()
+    )
+    
+    return {
+        'daily': daily_duration,
+        'weekly': weekly_duration,
+        'monthly': monthly_duration,
+        'total_sessions': WorkoutSession.objects.filter(user=request.user).count()
+    }
 
 @login_required
 def workout_dashboard(request):

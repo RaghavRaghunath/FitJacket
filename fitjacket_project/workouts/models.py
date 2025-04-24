@@ -54,3 +54,20 @@ class CompletedExercise(models.Model):
     weight_used = models.JSONField(blank=True, null=True)  # Stores weight per set
     notes = models.TextField(blank=True)
     calories_burned = models.PositiveIntegerField(default=0)
+
+User = get_user_model()
+
+class WorkoutSession(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    start_time = models.DateTimeField()
+    end_time = models.DateTimeField()
+    workout_type = models.CharField(max_length=100)
+    calories_burned = models.PositiveIntegerField(null=True, blank=True)
+    notes = models.TextField(blank=True)
+
+    @property
+    def duration(self):
+        return self.end_time - self.start_time
+
+    class Meta:
+        ordering = ['-start_time']

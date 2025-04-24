@@ -18,13 +18,13 @@
 
     <div class="stats-container">
         <div class="stat-card">
-            <h3>Workouts This Week</h3>
+            <h3>Time Spent This Week</h3>
             <p class="stat-value">{{ workouts_this_week }}</p>
             <div class="stat-icon">
                 <i class="fas fa-calendar-check"></i>
             </div>
         </div>
-        
+
         <div class="stat-card">
             <h3>Total Workouts</h3>
             <p class="stat-value"> {{ total_workouts }}</p>
@@ -32,7 +32,7 @@
                 <i class="fas fa-dumbbell"></i>
             </div>
         </div>
-        
+
         <div class="stat-card">
             <h3>Calories Burned</h3>
             <p class="stat-value">{{ calories_burned }}</p>
@@ -41,29 +41,30 @@
             </div>
         </div>
     </div>
-    
+
     <div class="recent-workouts">
         <h2><i class="fas fa-history"></i> Recent Workouts</h2>
         {% if recent_workouts %}
-            <div class="workout-cards">
-                {% for workout in recent_workouts %}
-                <div class="workout-card">
-                    <h3>{{ workout.name }}</h3>
-                    <p class="workout-date"><i class="far fa-calendar-alt"></i> {{ workout.completed_at|date:"M d, Y" }}</p>
-                    {% if workout.notes %}
-                        <p class="workout-notes">{{ workout.notes|truncatechars:50 }}</p>
-                    {% endif %}
-                    <div class="workout-card-actions">
-                        <a href="{% url 'workouts:workout_detail' workout.id %}" class="btn btn-primary btn-small">View Details</a>
-                    </div>
+        <div class="workout-cards">
+            {% for workout in recent_workouts %}
+            <div class="workout-card">
+                <h3>{{ workout.name }}</h3>
+                <p class="workout-date"><i class="far fa-calendar-alt"></i> {{ workout.completed_at|date:"M d, Y" }}</p>
+                {% if workout.notes %}
+                <p class="workout-notes">{{ workout.notes|truncatechars:50 }}</p>
+                {% endif %}
+                <div class="workout-card-actions">
+                    <a href="{% url 'workouts:workout_detail' workout.id %}" class="btn btn-primary btn-small">View
+                        Details</a>
                 </div>
-                {% endfor %}
             </div>
+            {% endfor %}
+        </div>
         {% else %}
-            <div class="empty-state">
-                <p>No workouts logged yet</p>
-                <a href="{% url 'workouts:log_workout' %}" class="btn btn-primary">Log First Workout</a>
-            </div>
+        <div class="empty-state">
+            <p>No workouts logged yet</p>
+            <a href="{% url 'workouts:log_workout' %}" class="btn btn-primary">Log First Workout</a>
+        </div>
         {% endif %}
     </div>
 </div>
