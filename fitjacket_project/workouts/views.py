@@ -153,15 +153,31 @@ def active_workout(request, template_id):
         # Process completed workout
         template_exercises = TemplateExercise.objects.filter(template=template)
         total_calories = sum(te.calories_burned for te in template_exercises)
-        print(total_calories)
+        notes = request.POST.get('notes', '')
+        
         completed_workout = CompletedWorkout.objects.create(
             user=request.user,
             template=template,
             name=template.name,
             calories_burned=total_calories,
+            notes=notes
         )
-        # Process each exercise (would need JavaScript for dynamic form handling)
-        return redirect('workouts:workout_dashboard')
+        
+        # Create a CompletedExercise for each exercise in the template
+        for template_exercise in template_exercises:
+            # Create default values for sets and reps
+            sets_completed = template_exercise.sets
+            reps_per_set = [template_exercise.reps] * sets_completed  # e.g., [10, 10, 10] for 3 sets of 10 reps
+            
+            CompletedExercise.objects.create(
+                workout=completed_workout,
+                exercise=template_exercise.exercise,
+                sets_completed=sets_completed,
+                reps_completed=reps_per_set,
+                calories_burned=template_exercise.calories_burned
+            )
+            
+        return redirect('workouts:workout_detail', workout_id=completed_workout.id)
     
     return render(request, 'workouts/active_workout.html', {
         'template': template
