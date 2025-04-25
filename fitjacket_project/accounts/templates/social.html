@@ -5,65 +5,327 @@
 {% block title %}Social{% endblock %}
 
 {% block content %}
-<div class="social-wrapper" style="display: flex; gap: 20px; align-items: flex-start;">
-
-    <!-- Friend Requests -->
-    <div class="friend-card" style="flex: 1;">
-        <h2>Friend Requests</h2>
-        <ul>
-            {% for req in incoming_requests %}
-                <li>
-                    {{ req.from_user.username }}
-                    <a href="{% url 'accept_friend_request' req.id %}" class="btn btn-small">✅ Accept</a>
-                    <a href="{% url 'delete_friend_request' req.id %}" class="btn btn-small">❌ Decline</a>
-                </li>
-            {% empty %}
-                <li>No incoming friend requests</li>
-            {% endfor %}
-        </ul>
+<div class="workout-container">
+    <div class="dashboard-header">
+        <h1><i class="fas fa-users"></i> Social Dashboard</h1>
     </div>
 
-    <!-- All Users -->
-    <div class="friend-card" style="flex: 1;">
-        <h2>All Users</h2>
-        <ul>
-            {% for u in all_users %}
-            <li>
-                {{ u.username }}
-                {% if u in user.friends.all %}
-                    <span class="status-label friended">Friended</span>
-                {% elif u.id in pending_map %}
-                    <span class="status-label pending">
-                        Request Pending
-                        <a href="{% url 'cancel_friend_request' pending_map|get_item:u.id %}" class="btn btn-small">Cancel</a>
-                    </span>
-                {% else %}
-                    <a href="{% url 'send_friend_request' u.id %}" class="btn btn-small">Send Friend Request</a>
-                {% endif %}
-            </li>
-            {% endfor %}
-        </ul>
-    </div>
-
-    <!-- Friends Info Panel -->
-    <div class="friend-card" style="flex: 1;">
-        <h2>Your Friends</h2>
-        {% if friend_stats %}
-            {% for info in friend_stats %}
-                <div class="friend-card inner-card">
-                    <h3>{{ info.friend.username }}</h3>
-                    <p>🎯 Goal: {{ info.goal }}</p>
-                    <p>🏋️ Workouts: {{ info.workouts }}</p>
-                    <p>🔥 Calories Burned: {{ info.calories }}</p>
-                    <a href="{% url 'unfriend_user' info.friend.id %}" class="btn btn-small danger">Unfriend</a>
-                </div>
-            {% endfor %}
-        {% else %}
-            <div class="friend-card empty">
-                <p>You haven't added any friends yet.</p>
+    <div class="social-container">
+        <!-- Friend Requests Panel -->
+        <div class="social-panel">
+            <div class="panel-header">
+                <h2><i class="fas fa-user-plus"></i> Friend Requests</h2>
             </div>
-        {% endif %}
-    </div>
+            <div class="panel-content">
+                {% if incoming_requests %}
+                    <ul class="request-list">
+                        {% for req in incoming_requests %}
+                            <li class="request-item">
+                                <div class="user-info">
+                                    <i class="fas fa-user-circle user-icon"></i>
+                                    <span class="username">{{ req.from_user.username }}</span>
+                                </div>
+                                <div class="request-actions">
+                                    <a href="{% url 'accept_friend_request' req.id %}" class="btn btn-small btn-primary">
+                                        <i class="fas fa-check"></i> Accept
+                                    </a>
+                                    <a href="{% url 'delete_friend_request' req.id %}" class="btn btn-small btn-danger">
+                                        <i class="fas fa-times"></i> Decline
+                                    </a>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="empty-state">
+                        <i class="fas fa-inbox empty-icon"></i>
+                        <p>No pending friend requests</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
 
+        <!-- All Users Panel -->
+        <div class="social-panel">
+            <div class="panel-header">
+                <h2><i class="fas fa-globe-americas"></i> All Users</h2>
+            </div>
+            <div class="panel-content">
+                {% if all_users %}
+                    <ul class="users-list">
+                        {% for u in all_users %}
+                            <li class="user-item">
+                                <div class="user-info">
+                                    <i class="fas fa-user-circle user-icon"></i>
+                                    <span class="username">{{ u.username }}</span>
+                                </div>
+                                <div class="user-actions">
+                                    {% if u in user.friends.all %}
+                                        <span class="status-label friended">
+                                            <i class="fas fa-check-circle"></i> Friends
+                                        </span>
+                                    {% elif u.id in pending_map %}
+                                        <span class="status-label pending">
+                                            <i class="fas fa-clock"></i> Request Sent
+                                            <a href="{% url 'cancel_friend_request' pending_map|get_item:u.id %}" 
+                                               class="btn btn-small btn-danger">Cancel</a>
+                                        </span>
+                                    {% else %}
+                                        <a href="{% url 'send_friend_request' u.id %}" class="btn btn-small btn-primary">
+                                            <i class="fas fa-user-plus"></i> Add Friend
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="empty-state">
+                        <i class="fas fa-search empty-icon"></i>
+                        <p>No other users found</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Friends Panel -->
+        <div class="social-panel">
+            <div class="panel-header">
+                <h2><i class="fas fa-heart"></i> Your Friends</h2>
+            </div>
+            <div class="panel-content">
+                {% if friend_stats %}
+                    <div class="friends-grid">
+                        {% for info in friend_stats %}
+                            <div class="friend-profile-card">
+                                <div class="friend-header">
+                                    <i class="fas fa-user-circle friend-avatar"></i>
+                                    <h3>{{ info.friend.username }}</h3>
+                                </div>
+                                <div class="friend-stats">
+                                    <div class="stat-item">
+                                        <i class="fas fa-bullseye"></i>
+                                        <span class="stat-label">Goal:</span>
+                                        <span class="stat-value">{{ info.goal }}</span>
+                                    </div>
+                                    <div class="stat-item">
+                                        <i class="fas fa-dumbbell"></i>
+                                        <span class="stat-label">Workouts:</span>
+                                        <span class="stat-value">{{ info.workouts }}</span>
+                                    </div>
+                                    <div class="stat-item">
+                                        <i class="fas fa-fire"></i>
+                                        <span class="stat-label">Calories:</span>
+                                        <span class="stat-value">{{ info.calories }}</span>
+                                    </div>
+                                </div>
+                                <div class="friend-footer">
+                                    <a href="{% url 'unfriend_user' info.friend.id %}" class="btn btn-small btn-danger">
+                                        <i class="fas fa-user-minus"></i> Unfriend
+                                    </a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <i class="fas fa-user-friends empty-icon"></i>
+                        <p>You haven't added any friends yet</p>
+                        <p class="hint-text">Find users in the "All Users" section!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
 </div>
+
+<style>
+    .social-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+    
+    .social-panel {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        overflow: hidden;
+    }
+    
+    .panel-header {
+        background-color: var(--primary-color);
+        color: white;
+        padding: 1rem 1.5rem;
+        border-top-left-radius: 12px;
+        border-top-right-radius: 12px;
+    }
+    
+    .panel-header h2 {
+        margin: 0;
+        font-size: 1.3rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .panel-content {
+        padding: 1.5rem;
+    }
+    
+    .request-list, .users-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .request-item, .user-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .request-item:last-child, .user-item:last-child {
+        border-bottom: none;
+    }
+    
+    .user-info {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .user-icon {
+        font-size: 1.5rem;
+        color: var(--primary-color);
+    }
+    
+    .username {
+        font-weight: 500;
+    }
+    
+    .request-actions, .user-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+    
+    .status-label {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.35rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        gap: 0.5rem;
+    }
+    
+    .status-label.friended {
+        background-color: #d1e7dd;
+        color: #0f5132;
+    }
+    
+    .status-label.pending {
+        background-color: #fff3cd;
+        color: #664d03;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .friends-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1rem;
+    }
+    
+    .friend-profile-card {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        padding: 1.25rem;
+    }
+    
+    .friend-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        border-bottom: 1px solid #e9ecef;
+        padding-bottom: 0.75rem;
+    }
+    
+    .friend-avatar {
+        font-size: 2rem;
+        color: var(--secondary-color);
+    }
+    
+    .friend-header h3 {
+        margin: 0;
+        font-size: 1.1rem;
+    }
+    
+    .friend-stats {
+        margin-bottom: 1rem;
+    }
+    
+    .stat-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-label {
+        font-weight: 500;
+        margin-right: 0.25rem;
+    }
+    
+    .stat-value {
+        color: var(--secondary-color);
+    }
+    
+    .friend-footer {
+        margin-top: 1rem;
+        display: flex;
+        justify-content: flex-end;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 2rem 1rem;
+        color: #6c757d;
+    }
+    
+    .empty-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        display: block;
+        opacity: 0.5;
+    }
+    
+    .hint-text {
+        font-size: 0.9rem;
+        opacity: 0.75;
+    }
+    
+    @media (max-width: 768px) {
+        .social-container {
+            grid-template-columns: 1fr;
+        }
+        
+        .request-item, .user-item {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+        
+        .request-actions, .user-actions {
+            width: 100%;
+            justify-content: flex-end;
+        }
+    }
+</style>
 {% endblock %}
