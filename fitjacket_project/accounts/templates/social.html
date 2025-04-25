@@ -120,6 +120,10 @@
                                     </div>
                                 </div>
                                 <div class="friend-footer">
+                                    <button type="button" class="btn btn-small btn-success nudge-btn" 
+                                           onclick="nudgeFriend({{ info.friend.id }}, '{{ info.friend.username }}', this)">
+                                        <span class="nudge-icon">🫵</span> Nudge to Workout
+                                    </button>
                                     <a href="{% url 'unfriend_user' info.friend.id %}" class="btn btn-small btn-danger">
                                         <i class="fas fa-user-minus"></i> Unfriend
                                     </a>
@@ -136,7 +140,41 @@
                 {% endif %}
             </div>
         </div>
+        
+        <!-- Nudge History Panel -->
+        <div class="social-panel">
+            <div class="panel-header">
+                <h2><i class="fas fa-history"></i> Workout Nudge History</h2>
+            </div>
+            <div class="panel-content">
+                {% if nudges %}
+                    <ul class="nudge-history-list">
+                        {% for nudge in nudges %}
+                            <li class="nudge-item {% if not nudge.is_read %}nudge-unread{% endif %}">
+                                <div class="nudge-info">
+                                    <div class="nudge-icon">🫵</div>
+                                    <div class="nudge-content">
+                                        <div class="nudge-message">{{ nudge.message }}</div>
+                                        <div class="nudge-time">{{ nudge.created_at }}</div>
+                                    </div>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="empty-state">
+                        <i class="fas fa-hand-point-up empty-icon"></i>
+                        <p>No one has nudged you yet</p>
+                        <p class="hint-text">When friends nudge you to workout, you'll see it here!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
     </div>
+</div>
+
+<div id="toast" class="toast-notification">
+    <div class="toast-message"></div>
 </div>
 
 <style>
@@ -281,16 +319,20 @@
     .stat-label {
         font-weight: 500;
         margin-right: 0.25rem;
+        min-width: 70px;
     }
     
     .stat-value {
         color: var(--secondary-color);
+        font-size: 0.95rem;
+        font-weight: 500;
     }
     
     .friend-footer {
         margin-top: 1rem;
         display: flex;
-        justify-content: flex-end;
+        justify-content: space-between;
+        gap: 0.5rem;
     }
     
     .empty-state {
@@ -311,6 +353,100 @@
         opacity: 0.75;
     }
     
+    /* Notification toast */
+    .toast-notification {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background-color: #28a745;
+        color: white;
+        padding: 12px 24px;
+        border-radius: 4px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        opacity: 0;
+        transform: translateY(20px);
+        transition: opacity 0.3s, transform 0.3s;
+        z-index: 1000;
+        max-width: 300px;
+    }
+    
+    .toast-notification.show {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    
+    .toast-notification.error {
+        background-color: #dc3545;
+    }
+    
+    .toast-message {
+        font-weight: 500;
+        font-size: 0.95rem;
+    }
+    
+    /* Nudge button styles */
+    .nudge-btn {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .nudge-btn:disabled {
+        opacity: 0.7;
+        cursor: default;
+    }
+    
+    .nudge-icon {
+        font-size: 1.2rem;
+    }
+    
+    /* Nudge History Styles */
+    .nudge-history-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .nudge-item {
+        padding: 0.75rem;
+        border-bottom: 1px solid #f0f0f0;
+        transition: background-color 0.2s;
+    }
+    
+    .nudge-item:last-child {
+        border-bottom: none;
+    }
+    
+    .nudge-item.nudge-unread {
+        background-color: #f0f8ff;
+    }
+    
+    .nudge-info {
+        display: flex;
+        align-items: center;
+    }
+    
+    .nudge-icon {
+        font-size: 1.5rem;
+        margin-right: 1rem;
+        display: flex;
+        align-items: center;
+    }
+    
+    .nudge-content {
+        flex: 1;
+    }
+    
+    .nudge-message {
+        margin-bottom: 0.25rem;
+        line-height: 1.4;
+    }
+    
+    .nudge-time {
+        font-size: 0.85rem;
+        color: #777;
+    }
+    
     @media (max-width: 768px) {
         .social-container {
             grid-template-columns: 1fr;
@@ -326,6 +462,73 @@
             width: 100%;
             justify-content: flex-end;
         }
+        
+        .friend-footer {
+            flex-direction: column;
+        }
     }
 </style>
+
+<script>
+    function nudgeFriend(friendId, friendName, button) {
+        // Disable button to prevent multiple clicks
+        button.disabled = true;
+        button.innerHTML = '<span class="nudge-icon">⏳</span> Sending...';
+        
+        // Get CSRF token
+        const csrfToken = '{{ csrf_token }}';
+        
+        // Make AJAX call
+        fetch(`/accounts/nudge-friend/${friendId}/`, {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRFToken': csrfToken,
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            // Show toast notification
+            if (data.success) {
+                showToast(`You nudged ${friendName} to workout!`);
+                button.innerHTML = '<span class="nudge-icon">✓</span> Nudged!';
+                
+                // Reset button after a delay
+                setTimeout(() => {
+                    button.innerHTML = '<span class="nudge-icon">🫵</span> Nudge to Workout';
+                    button.disabled = false;
+                }, 3000);
+            } else {
+                showToast(data.message, true);
+                button.innerHTML = '<span class="nudge-icon">🫵</span> Nudge to Workout';
+                button.disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Error nudging friend:', error);
+            showToast('Error sending nudge. Please try again.', true);
+            button.innerHTML = '<span class="nudge-icon">🫵</span> Nudge to Workout';
+            button.disabled = false;
+        });
+    }
+    
+    function showToast(message, isError = false) {
+        const toast = document.getElementById('toast');
+        toast.querySelector('.toast-message').textContent = message;
+        
+        if (isError) {
+            toast.classList.add('error');
+        } else {
+            toast.classList.remove('error');
+        }
+        
+        toast.classList.add('show');
+        
+        // Hide toast after 3 seconds
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 3000);
+    }
+</script>
 {% endblock %}

@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}Dashboard{% endblock %}
 
@@ -68,4 +69,155 @@
         {% endif %}
     </div>
 </div>
+
+<!-- Nudge Notification Modal -->
+{% if request.session.unread_nudges %}
+<div id="nudgeModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeNudgeModal()">&times;</span>
+        <h2><i class="fas fa-bell"></i> Workout Nudges</h2>
+        <div class="nudge-popup-content">
+            <p>You have received workout nudges from your friends!</p>
+            <ul class="nudge-popup-list">
+                {% for nudge in request.session.unread_nudges %}
+                    <li class="nudge-popup-item">
+                        <div class="nudge-popup-icon">🫵</div>
+                        <div class="nudge-popup-message">
+                            <strong>{{ nudge.sender }}</strong> nudged you to workout!
+                            <div class="nudge-popup-time">{{ nudge.time }}</div>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+            <div class="nudge-popup-actions">
+                <a href="{% url 'workouts:start_workout' %}" class="btn btn-primary">Start a Workout</a>
+                <a href="{% url 'social' %}" class="btn btn-secondary">View All Nudges</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<style>
+    /* Nudge Modal Styles */
+    .modal {
+        display: block;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        animation: fadeIn 0.3s ease-out;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    .modal-content {
+        background-color: white;
+        margin: 15% auto;
+        padding: 20px;
+        width: 90%;
+        max-width: 500px;
+        border-radius: 8px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        animation: slideIn 0.3s ease-out;
+    }
+    
+    @keyframes slideIn {
+        from { transform: translateY(-50px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+    
+    .modal-content h2 {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 0;
+        color: var(--primary-color);
+    }
+    
+    .close {
+        color: #aaa;
+        float: right;
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+    
+    .close:hover {
+        color: black;
+    }
+    
+    .nudge-popup-content {
+        margin-top: 1rem;
+    }
+    
+    .nudge-popup-list {
+        list-style: none;
+        padding: 0;
+        margin: 1rem 0;
+        max-height: 300px;
+        overflow-y: auto;
+        border: 1px solid #eee;
+        border-radius: 4px;
+    }
+    
+    .nudge-popup-item {
+        display: flex;
+        align-items: center;
+        padding: 0.75rem;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .nudge-popup-item:last-child {
+        border-bottom: none;
+    }
+    
+    .nudge-popup-icon {
+        font-size: 1.5rem;
+        margin-right: 0.75rem;
+    }
+    
+    .nudge-popup-time {
+        font-size: 0.8rem;
+        color: #777;
+        margin-top: 0.25rem;
+    }
+    
+    .nudge-popup-actions {
+        display: flex;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+        justify-content: flex-end;
+    }
+</style>
+
+<script>
+    // Remove nudges from session after displaying
+    function closeNudgeModal() {
+        document.getElementById('nudgeModal').style.display = 'none';
+        
+        // Clear the nudges from session using fetch
+        fetch("{% url 'clear_nudge_session' %}", {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json'
+            }
+        }).catch(error => console.error('Error clearing nudge session:', error));
+    }
+    
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        const modal = document.getElementById('nudgeModal');
+        if (event.target == modal) {
+            closeNudgeModal();
+        }
+    }
+</script>
 {% endblock %}

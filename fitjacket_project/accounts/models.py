@@ -4,6 +4,7 @@ from django.db import models
 # accounts/models.py
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.utils import timezone
 
 class CustomUser(AbstractUser):
     SECURITY_QUESTIONS = [
@@ -57,3 +58,23 @@ class FriendRequest(models.Model):
 
     def __str__(self):
         return f"{self.from_user} → {self.to_user}"
+
+class Notification(models.Model):
+    NOTIFICATION_TYPES = [
+        ('nudge', 'Workout Nudge'),
+        ('friend_request', 'Friend Request'),
+        ('system', 'System Notification'),
+    ]
+    
+    recipient = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='notifications')
+    sender = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='sent_notifications', null=True, blank=True)
+    notification_type = models.CharField(max_length=20, choices=NOTIFICATION_TYPES)
+    message = models.CharField(max_length=255)
+    created_at = models.DateTimeField(default=timezone.now)
+    is_read = models.BooleanField(default=False)
+    
+    class Meta:
+        ordering = ['-created_at']
+    
+    def __str__(self):
+        return f"{self.notification_type} for {self.recipient.username} from {self.sender.username if self.sender else 'System'}"
