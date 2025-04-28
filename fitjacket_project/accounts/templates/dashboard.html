@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load tz %}
 
 {% block title %}Dashboard{% endblock %}
 
@@ -84,7 +85,7 @@
                         <div class="nudge-popup-icon">🫵</div>
                         <div class="nudge-popup-message">
                             <strong>{{ nudge.sender }}</strong> nudged you to workout!
-                            <div class="nudge-popup-time">{{ nudge.time }}</div>
+                            <div class="nudge-popup-time">{% timezone "America/New_York" %}{{ nudge.time }}{% endtimezone %}</div>
                         </div>
                     </li>
                 {% endfor %}

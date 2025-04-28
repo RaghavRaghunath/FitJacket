@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 {% load dict_utils %}
+{% load tz %}
 
 {% block title %}Social{% endblock %}
 
@@ -155,7 +156,7 @@
                                     <div class="nudge-icon">🫵</div>
                                     <div class="nudge-content">
                                         <div class="nudge-message">{{ nudge.message }}</div>
-                                        <div class="nudge-time">{{ nudge.created_at }}</div>
+                                        <div class="nudge-time">{% timezone "America/New_York" %}{{ nudge.created_at }}{% endtimezone %}</div>
                                     </div>
                                 </div>
                             </li>
